@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>wa7ed</title>
+  <link rel="manifest" href="./manifest.json">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -562,6 +563,7 @@
   <!-- Firebase JS SDK v10 Compat (App + Firestore) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 
   <script>
     // =========================================================================
@@ -729,7 +731,28 @@
         if (status) { status.textContent = 'Status: Connection Error'; status.className = 'text-[11px] font-bold text-rose-400'; }
       }
     }
+async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+  if (!roomId || !memberKey || !vapidKey) return;
 
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") return;
+
+  const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+  const messaging = firebase.messaging();
+  const token = await messaging.getToken({
+    vapidKey,
+    serviceWorkerRegistration: registration
+  });
+
+  const targetDb = window.db || (typeof db !== "undefined" ? db : null);
+  if (!token || !targetDb) return;
+
+  await targetDb.collection("rooms").doc(roomId).set(
+    { pushTokens: { [memberKey]: token } },
+    { merge: true }
+  );
+}
     function openCloudModal() {
       const cfg = getActiveFirebaseConfig();
       document.getElementById('firebase-config-textarea').value = cfg ? JSON.stringify(cfg, null, 2) : '';
@@ -993,6 +1016,8 @@
       activeRoomCode = roomCode;
       activePartnerId = null;
       saveSession();
+      const WA7ED_VAPID_KEY = "PUT_YOUR_VAPID_KEY_HERE";
+enableRoomPushNotifications(roomCode, "partnerA", WA7ED_VAPID_KEY).catch(() => {});
       await persistRoom();
       subscribeToRoom(roomCode);
       showPinScreen();
@@ -1016,6 +1041,7 @@
           const doc = await db.collection('rooms').doc(code).get();
           if (doc.exists) found = doc.data();
         } catch (e) {}
+      
       }
       if (!found) found = getLocalRooms()[code] || null;
 
@@ -1038,6 +1064,8 @@
       saveSession();
       subscribeToRoom(code);
       showPinScreen();
+      const memberKey = (typeof activePartnerId !== "undefined" && activePartnerId) ? activePartnerId : "partnerB";
+enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
     }
 
     function leaveRoom() {
