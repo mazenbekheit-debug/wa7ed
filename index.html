@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>wa7ed</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: '#050507',
+            card: '#0F0F14',
+            cardLight: '#16161E',
+            roseGlow: '#FF3B6B',
+            violetGlow: '#8B5CF6',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      background-color: #050507;
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body {
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(255, 59, 107, 0.14), transparent 38%),
+        radial-gradient(circle at 84% 90%, rgba(139, 92, 246, 0.12), transparent 40%);
+    }
+    .glass-card {
+      background: rgba(15, 15, 20, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .simple-action-btn {
+      background: #16161E;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .simple-action-btn:hover {
+      background: #1E1E28;
+      border-color: rgba(255, 59, 107, 0.45);
+    }
+    .simple-action-btn:active {
+      transform: scale(0.96);
+    }
+    .mood-btn {
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+    }
+    .mood-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlideIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-500/30 selection:text-white">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 w-[92%] max-w-[440px] z-[100] pointer-events-none space-y-2"></div>
+
+  <!-- ==================== WELCOME / MULTI-COUPLE ROOM SCREEN ==================== -->
+  <div id="screen-welcome" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-[440px] glass-card rounded-3xl p-6 space-y-5 animate-in">
+      <!-- Brand Header -->
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-rose-500/20 to-violet-500/20 border border-rose-500/30 flex items-center justify-center text-3xl shadow-lg shadow-rose-950/50">
+          🖤
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white">wa7ed</h1>
+        <p class="text-xs text-zinc-400">Private mood & connection space for two</p>
+      </div>
+
+      <!-- Create / Join Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#16161E] border border-white/5">
+        <button id="welcome-tab-create" type="button" onclick="switchWelcomeTab('create')"
+          class="py-2.5 rounded-xl text-xs font-extrabold transition bg-[#FF3B6B] text-white shadow">
+          Create Room
+        </button>
+        <button id="welcome-tab-join" type="button" onclick="switchWelcomeTab('join')"
+          class="py-2.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition">
+          Join Room
+        </button>
+      </div>
+
+      <!-- CREATE ROOM FORM -->
+      <div id="panel-create-room" class="space-y-3">
+        <!-- Shared Couple Photo Upload -->
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#16161E] border border-white/10">
+          <img id="create-couple-preview" src="" alt="Couple Photo"
+            class="w-14 h-14 rounded-2xl object-cover border border-white/15 shrink-0 bg-zinc-900" />
+          <div class="flex-1 min-w-0">
+            <p class="text-[11px] font-bold text-zinc-200 uppercase tracking-wider">Shared Couple Photo</p>
+            <p class="text-[10px] text-zinc-400 truncate">Shown in header & notifications</p>
+            <label class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#0F0F14] text-[11px] font-bold text-rose-300 border border-rose-500/30 hover:bg-rose-950/30 cursor-pointer transition">
+              Upload Photo
+              <input id="create-couple-input" type="file" accept="image/*" class="hidden" onchange="handleCreateCouplePhotoUpload(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Partner 1 Name</label>
+            <input id="create-p1-name" type="text" placeholder="mazen"
+              class="w-full px-3 py-2.5 rounded-xl bg-[#16161E] border border-zinc-700/80 text-sm font-semibold text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Partner 2 Name</label>
+            <input id="create-p2-name" type="text" placeholder="fatma"
+              class="w-full px-3 py-2.5 rounded-xl bg-[#16161E] border border-zinc-700/80 text-sm font-semibold text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Room Code (Auto)</label>
+            <input id="create-room-code" type="text" maxlength="10"
+              class="w-full px-3 py-2.5 rounded-xl bg-[#16161E] border border-zinc-700/80 text-sm font-black uppercase tracking-widest text-rose-300 focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Room Password</label>
+            <input id="create-room-password" type="password" placeholder="Min 3 chars"
+              class="w-full px-3 py-2.5 rounded-xl bg-[#16161E] border border-zinc-700/80 text-sm font-semibold text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]" />
+          </div>
+        </div>
+
+        <p id="create-room-error" class="hidden text-xs font-bold text-rose-400 text-center"></p>
+
+        <button type="button" onclick="handleCreateRoom()"
+          class="w-full py-3 rounded-2xl bg-[#FF3B6B] hover:bg-rose-500 text-white text-sm font-extrabold shadow-lg shadow-rose-950/60 transition">
+          Create Private Room
+        </button>
+      </div>
+
+      <!-- JOIN ROOM FORM -->
+      <div id="panel-join-room" class="hidden space-y-3">
+        <div>
+          <label class="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Room Code</label>
+          <input id="join-room-code" type="text" placeholder="e.g. W1-4829"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#16161E] border border-zinc-700/80 text-sm font-black uppercase tracking-widest text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Room Password</label>
+          <input id="join-room-password" type="password" placeholder="Enter room password"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#16161E] border border-zinc-700/80 text-sm font-semibold text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]" />
+        </div>
+
+        <p id="join-room-error" class="hidden text-xs font-bold text-rose-400 text-center"></p>
+
+        <button type="button" onclick="handleJoinRoom()"
+          class="w-full py-3 rounded-2xl bg-[#FF3B6B] hover:bg-rose-500 text-white text-sm font-extrabold shadow-lg shadow-rose-950/60 transition">
+          Join Room
+        </button>
+      </div>
+
+      <!-- Footer -->
+      <div class="pt-3 border-t border-white/5 flex items-center justify-between text-[11px]">
+        <button type="button" onclick="openCloudModal()" class="text-zinc-400 hover:text-rose-300 font-semibold transition">
+          ⚙️ Cloud & Admin Setup
+        </button>
+        <span id="welcome-sync-badge" class="font-bold text-zinc-500">Local Mode</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PIN LOCK / PARTNER SELECT SCREEN ==================== -->
+  <div id="screen-pin" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-[440px] glass-card rounded-3xl p-6 space-y-5 animate-in">
+      <!-- Room Identity -->
+      <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#16161E] border border-white/10">
+        <img id="pin-couple-photo" src="" alt="Couple Photo"
+          class="w-12 h-12 rounded-2xl object-cover border border-white/15 shrink-0" />
+        <div class="flex-1 min-w-0">
+          <h2 class="text-sm font-extrabold text-white truncate">wa7ed</h2>
+          <p class="text-[11px] font-bold text-rose-300 tracking-wider">Room: <span id="pin-room-code">W1-0000</span></p>
+        </div>
+        <button type="button" onclick="leaveRoom()"
+          class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] font-bold text-zinc-300 transition">
+          Exit
+        </button>
+      </div>
+
+      <div class="text-center space-y-1">
+        <h3 class="text-lg font-extrabold text-white">Select Your Profile</h3>
+        <p class="text-xs text-zinc-400">Each partner is protected by a private 4-digit PIN</p>
+      </div>
+
+      <!-- Partner Cards -->
+      <div class="grid grid-cols-2 gap-3">
+        <button id="pin-card-p1" type="button" onclick="selectPinPartner('p1')"
+          class="p-4 rounded-2xl bg-[#16161E] border-2 border-white/10 hover:border-[#FF3B6B] flex flex-col items-center gap-2 transition">
+          <img id="pin-avatar-p1" src="" alt="Partner 1" class="w-14 h-14 rounded-2xl object-cover border border-white/15" />
+          <span id="pin-name-p1" class="text-sm font-extrabold text-white truncate max-w-full">mazen</span>
+          <span id="pin-status-p1" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-zinc-400">Set PIN</span>
+        </button>
+
+        <button id="pin-card-p2" type="button" onclick="selectPinPartner('p2')"
+          class="p-4 rounded-2xl bg-[#16161E] border-2 border-white/10 hover:border-[#FF3B6B] flex flex-col items-center gap-2 transition">
+          <img id="pin-avatar-p2" src="" alt="Partner 2" class="w-14 h-14 rounded-2xl object-cover border border-white/15" />
+          <span id="pin-name-p2" class="text-sm font-extrabold text-white truncate max-w-full">fatma</span>
+          <span id="pin-status-p2" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-zinc-400">Set PIN</span>
+        </button>
+      </div>
+
+      <!-- PIN Input Form -->
+      <div id="pin-entry-box" class="hidden space-y-3 pt-2 border-t border-white/10">
+        <p id="pin-entry-label" class="text-xs font-bold text-center text-rose-300"></p>
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+          onkeydown="if(event.key==='Enter') submitPin()"
+          class="w-44 mx-auto block text-center text-2xl font-black tracking-[0.5em] px-4 py-2.5 rounded-2xl bg-[#16161E] border border-zinc-700 text-white focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]" />
+        <p id="pin-error" class="hidden text-xs font-bold text-rose-400 text-center"></p>
+        <button type="button" onclick="submitPin()"
+          class="w-full py-3 rounded-2xl bg-[#FF3B6B] hover:bg-rose-500 text-white text-sm font-extrabold transition">
+          Unlock Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION ==================== -->
+  <div id="screen-app" class="hidden max-w-[460px] mx-auto min-h-screen px-4 pt-4 pb-28">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="header-couple-photo" src="" alt="Couple Photo"
+          class="w-11 h-11 rounded-2xl object-cover border border-white/15 shadow-md shrink-0" />
+        <div class="min-w-0">
+          <h1 class="text-base font-black tracking-tight text-white leading-tight truncate">wa7ed</h1>
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="header-room-code" class="text-emerald-400 tracking-wider">W1-0000</span>
+            <span class="text-zinc-600">•</span>
+            <span id="header-active-user" class="text-zinc-300 truncate">Me</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-mute" type="button" onclick="toggleMute()" title="Toggle Sound"
+          class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-sm hover:border-rose-500/40 transition">
+          🔊
+        </button>
+        <button type="button" onclick="requestBrowserNotifications()" title="Enable Notifications"
+          class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-sm hover:border-rose-500/40 transition">
+          🔔
+        </button>
+        <button type="button" onclick="lockAndSwitch()" title="Lock / Switch Account"
+          class="px-2.5 h-9 rounded-xl glass-card flex items-center justify-center text-[11px] font-bold text-rose-300 hover:border-rose-500/40 transition">
+          🔒 Lock
+        </button>
+      </div>
+    </header>
+
+    <!-- Notification Prompt Banner -->
+    <div id="notif-banner" class="hidden mb-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-rose-200">Enable Notifications</p>
+        <p class="text-[10px] text-zinc-400 truncate">Get instant alerts for moods & actions</p>
+      </div>
+      <button type="button" onclick="requestBrowserNotifications()"
+        class="px-3 py-1.5 rounded-xl bg-[#FF3B6B] text-white text-[11px] font-extrabold shrink-0 hover:bg-rose-500 transition">
+        Enable
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: US LIVE ==================== -->
+    <main id="tab-home" class="space-y-4 animate-in">
+      <!-- Side-by-Side Partner Cards -->
+      <section class="grid grid-cols-2 gap-3" id="live-cards-grid"></section>
+
+      <!-- 3 Simple Action Buttons (No floating animations, No Tips button) -->
+      <section class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#FF3B6B]">Quick Actions</span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/25">
+            💋 <span id="kisses-counter">0</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="triggerAction('kiss')"
+            class="simple-action-btn py-3.5 px-2 rounded-2xl text-white font-bold text-xs flex flex-col items-center justify-center gap-1">
+            <span class="text-2xl leading-none">💋</span>
+            <span>Kiss</span>
+          </button>
+
+          <button type="button" onclick="triggerAction('love')"
+            class="simple-action-btn py-3.5 px-2 rounded-2xl text-white font-bold text-xs flex flex-col items-center justify-center gap-1">
+            <span class="text-2xl leading-none">❤️</span>
+            <span>Love You</span>
+          </button>
+
+          <button type="button" onclick="triggerAction('miss')"
+            class="simple-action-btn py-3.5 px-2 rounded-2xl text-white font-bold text-xs flex flex-col items-center justify-center gap-1">
+            <span class="text-2xl leading-none">🫂</span>
+            <span>Miss You</span>
+          </button>
+        </div>
+
+        <p id="last-action-label" class="text-[11px] text-zinc-400 text-center truncate">
+          Tap any button to send an instant alert
+        </p>
+      </section>
+
+      <!-- 10 Arabic-Only Moods + 1-Hour Cooldown -->
+      <section class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-zinc-200">Update Your Mood</h2>
+          <span id="cooldown-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500/15 text-amber-300 border border-amber-500/30 tracking-wider">
+            ⏳ 60:00
+          </span>
+        </div>
+
+        <div id="mood-grid" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- Quick Access Card to Month Log -->
+      <button type="button" onclick="switchTab('calendar')"
+        class="w-full glass-card rounded-2xl p-3.5 flex items-center justify-between hover:border-rose-500/40 transition">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">📅</span>
+          <div class="text-left">
+            <p class="text-xs font-extrabold text-white">Month Log</p>
+            <p class="text-[10px] text-zinc-400">Open calendar & monthly mood breakdown</p>
+          </div>
+        </div>
+        <span class="text-[#FF3B6B] font-bold text-sm">→</span>
+      </button>
+
+      <!-- Recent Activity Feed -->
+      <section class="glass-card rounded-3xl p-4 space-y-2.5">
+        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">Recent Activity</h3>
+        <div id="activity-feed" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar"></div>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 2: MONTH LOG ==================== -->
+    <main id="tab-calendar" class="hidden space-y-4 animate-in">
+      <section class="glass-card rounded-3xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Month Log</h2>
+            <p id="calendar-month-label" class="text-[11px] font-semibold text-zinc-400"></p>
+          </div>
+          <!-- Switch between Partner 1 & Partner 2 -->
+          <div class="flex items-center gap-1 p-1 rounded-xl bg-[#16161E] border border-white/5">
+            <button id="cal-btn-p1" type="button" onclick="setCalendarSubject('p1')"
+              class="px-3 py-1 rounded-lg text-[11px] font-bold transition"></button>
+            <button id="cal-btn-p2" type="button" onclick="setCalendarSubject('p2')"
+              class="px-3 py-1 rounded-lg text-[11px] font-bold transition"></button>
+          </div>
+        </div>
+
+        <!-- Weekday Headers -->
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-500 uppercase">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+
+        <!-- Days Grid -->
+        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5"></div>
+      </section>
+
+      <!-- Selected Day Inspector -->
+      <section class="glass-card rounded-3xl p-4 space-y-2.5">
+        <h3 id="day-inspector-title" class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Day Details</h3>
+        <div id="day-inspector-list" class="space-y-1.5"></div>
+      </section>
+
+      <!-- Monthly Breakdown Bars -->
+      <section class="glass-card rounded-3xl p-4 space-y-3">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-200">Monthly Breakdown</h3>
+        <div id="monthly-breakdown" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 3: OUR JOURNEY (COMING SOON) ==================== -->
+    <main id="tab-journey" class="hidden space-y-4 animate-in">
+      <section class="glass-card rounded-3xl p-8 text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-3xl">
+          🧭
+        </div>
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30">
+          Coming Soon
+        </span>
+        <h2 class="text-xl font-black text-white">Our Journey</h2>
+        <p class="text-xs text-zinc-400 leading-relaxed max-w-xs mx-auto">
+          Shared milestones, anniversary countdowns, couple streaks, and memory timelines are coming soon to wa7ed.
+        </p>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 4: SHELA! (COMING SOON) ==================== -->
+    <main id="tab-shela" class="hidden space-y-4 animate-in">
+      <section class="glass-card rounded-3xl p-8 text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-3xl">
+          ✨
+        </div>
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-violet-500/15 text-violet-300 border border-violet-500/30">
+          Coming Soon
+        </span>
+        <h2 class="text-xl font-black text-white">Shela!</h2>
+        <p class="text-xs text-zinc-400 leading-relaxed max-w-xs mx-auto">
+          Something special is being crafted for Shela! Stay tuned for the upcoming release inside wa7ed.
+        </p>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 5: PROFILES ==================== -->
+    <main id="tab-profiles" class="hidden space-y-4 animate-in">
+      <!-- Edit Own Profile -->
+      <section class="glass-card rounded-3xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">Your Profile</h2>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">Editable</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <img id="edit-avatar-preview" src="" alt="Your Avatar"
+            class="w-16 h-16 rounded-2xl object-cover border border-white/15 shrink-0" />
+          <div class="flex-1 min-w-0">
+            <label class="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Display Name</label>
+            <input id="edit-name-input" type="text"
+              class="w-full px-3 py-2 rounded-xl bg-[#16161E] border border-zinc-700 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]" />
+          </div>
+        </div>
+
+        <!-- Preset Internal Avatars -->
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Choose Avatar Preset</p>
+          <div id="avatar-presets-grid" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">4-Digit PIN</label>
+          <input id="edit-pin-input" type="password" inputmode="numeric" maxlength="4"
+            class="w-32 px-3 py-2 rounded-xl bg-[#16161E] border border-zinc-700 text-sm font-black tracking-widest text-white focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]" />
+        </div>
+
+        <button type="button" onclick="saveOwnProfile()"
+          class="w-full py-2.5 rounded-2xl bg-[#FF3B6B] hover:bg-rose-500 text-white text-xs font-extrabold transition">
+          Save Profile Changes
+        </button>
+      </section>
+
+      <!-- Shared Couple Photo & Room Controls -->
+      <section class="glass-card rounded-3xl p-4 space-y-3">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">Room Settings</h3>
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#16161E] border border-white/10">
+          <img id="settings-couple-photo" src="" alt="Couple Photo"
+            class="w-12 h-12 rounded-2xl object-cover border border-white/15 shrink-0" />
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-white">Room: <span id="settings-room-code" class="text-rose-300 tracking-wider">W1-0000</span></p>
+            <label class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-rose-300 hover:text-rose-200 cursor-pointer">
+              Update Couple Photo
+              <input type="file" accept="image/*" class="hidden" onchange="handleUpdateCouplePhoto(event)" />
+            </label>
+          </div>
+          <button type="button" onclick="copyRoomCode()"
+            class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] font-bold text-zinc-200 transition">
+            Copy
+          </button>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-[#16161E] border border-white/5 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-zinc-200" id="locked-partner-label">Partner Profile Locked</p>
+            <p class="text-[10px] text-zinc-500">Read-only from your account</p>
+          </div>
+          <span class="text-base">🔒</span>
+        </div>
+
+        <button type="button" onclick="openCloudModal()"
+          class="w-full py-2.5 rounded-2xl bg-[#16161E] hover:bg-white/10 border border-white/10 text-zinc-200 text-xs font-bold transition">
+          ⚙️ Cloud & Admin Setup (Firebase)
+        </button>
+
+        <button type="button" onclick="leaveRoom()"
+          class="w-full py-2.5 rounded-2xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 text-xs font-bold transition">
+          Switch / Leave Room
+        </button>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation (5 Tabs) -->
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[94%] max-w-[440px] glass-card rounded-3xl p-1.5 flex items-center justify-between gap-1 z-40">
+      <button id="nav-home" type="button" onclick="switchTab('home')"
+        class="flex-1 py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-extrabold transition bg-[#FF3B6B] text-white">
+        <span class="text-base leading-none">🏠</span>
+        <span class="truncate">Us Live</span>
+      </button>
+      <button id="nav-calendar" type="button" onclick="switchTab('calendar')"
+        class="flex-1 py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold text-zinc-400 hover:text-white transition">
+        <span class="text-base leading-none">📅</span>
+        <span class="truncate">Month Log</span>
+      </button>
+      <button id="nav-journey" type="button" onclick="switchTab('journey')"
+        class="flex-1 py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold text-zinc-400 hover:text-white transition">
+        <span class="text-base leading-none">🧭</span>
+        <span class="truncate">Our Journey</span>
+      </button>
+      <button id="nav-shela" type="button" onclick="switchTab('shela')"
+        class="flex-1 py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold text-zinc-400 hover:text-white transition">
+        <span class="text-base leading-none">✨</span>
+        <span class="truncate">Shela!</span>
+      </button>
+      <button id="nav-profiles" type="button" onclick="switchTab('profiles')"
+        class="flex-1 py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold text-zinc-400 hover:text-white transition">
+        <span class="text-base leading-none">👤</span>
+        <span class="truncate">Profiles</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== CLOUD & ADMIN SETUP MODAL ==================== -->
+  <div id="modal-cloud" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[440px] glass-card rounded-3xl p-5 space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Cloud & Admin Setup</h3>
+        <button type="button" onclick="closeCloudModal()" class="w-8 h-8 rounded-xl bg-white/5 text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400 leading-relaxed">
+        Paste your Firebase config JSON below to sync rooms live under <code class="text-rose-300">rooms/{roomId}</code> in Firestore. Only you (the Firebase project owner) have admin access to view all rooms.
+      </p>
+      <textarea id="firebase-config-textarea" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
+        class="w-full p-3 rounded-2xl bg-[#16161E] border border-zinc-700 text-xs font-mono text-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]"></textarea>
+      <p id="firebase-status-label" class="text-[11px] font-bold text-zinc-400">Status: Local Mode</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="saveFirebaseConfig()"
+          class="flex-1 py-2.5 rounded-2xl bg-[#FF3B6B] hover:bg-rose-500 text-white text-xs font-extrabold transition">
+          Save & Connect
+        </button>
+        <button type="button" onclick="clearFirebaseConfig()"
+          class="px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold transition">
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase JS SDK v10 Compat (App + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // ADMIN CONFIG: Paste your Firebase Web App config here for global sync.
+    // Leave null to run in Local Mode or configure dynamically via the modal.
+    // =========================================================================
+    const DEFAULT_FIREBASE_CONFIG = null;
+    /*
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+    */
+
+    const STORAGE_ROOMS_KEY = 'wa7ed_rooms_v1';
+    const STORAGE_SESSION_KEY = 'wa7ed_session_v1';
+    const STORAGE_FIREBASE_KEY = 'wa7ed_firebase_cfg_v1';
+    const STORAGE_MUTE_KEY = 'wa7ed_mute_v1';
+    const COOLDOWN_MS = 60 * 60 * 1000; // 60 minutes
+
+    // Exactly 10 Arabic-ONLY moods
+    const MOODS = [
+      { id: 'happy',        title: 'مبسوط',       emoji: '😊', bg: 'bg-amber-500/20',   text: 'text-amber-300',   border: 'border-amber-500/40',   bar: 'bg-amber-400',   cal: 'bg-amber-500/25' },
+      { id: 'annoyed',      title: 'متضايق',      emoji: '😒', bg: 'bg-orange-500/20',  text: 'text-orange-300',  border: 'border-orange-500/40',  bar: 'bg-orange-500',  cal: 'bg-orange-500/25' },
+      { id: 'grumpy',       title: 'مبدون',       emoji: '😤', bg: 'bg-red-500/20',     text: 'text-red-300',     border: 'border-red-500/40',     bar: 'bg-red-500',     cal: 'bg-red-500/25' },
+      { id: 'bored',        title: 'زهقان',       emoji: '🥱', bg: 'bg-zinc-500/20',    text: 'text-zinc-300',    border: 'border-zinc-500/40',    bar: 'bg-zinc-400',    cal: 'bg-zinc-600/30' },
+      { id: 'exhausted',    title: 'تعبان',       emoji: '😴', bg: 'bg-indigo-500/20',  text: 'text-indigo-300',  border: 'border-indigo-500/40',  bar: 'bg-indigo-400',  cal: 'bg-indigo-500/25' },
+      { id: 'wtf',          title: 'احا',          emoji: '😳', bg: 'bg-purple-500/20',  text: 'text-purple-300',  border: 'border-purple-500/40',  bar: 'bg-purple-500',  cal: 'bg-purple-500/25' },
+      { id: 'call_me',      title: 'رن',           emoji: '📞', bg: 'bg-emerald-500/20', text: 'text-emerald-300', border: 'border-emerald-500/40', bar: 'bg-emerald-400', cal: 'bg-emerald-500/25', urgent: true },
+      { id: 'hate_college', title: 'كسم الكليه',  emoji: '📚', bg: 'bg-rose-500/20',    text: 'text-rose-300',    border: 'border-rose-500/40',    bar: 'bg-rose-500',    cal: 'bg-rose-500/25' },
+      { id: 'hate_work',    title: 'كسم الشغل',   emoji: '💼', bg: 'bg-pink-500/20',    text: 'text-pink-300',    border: 'border-pink-500/40',    bar: 'bg-pink-500',    cal: 'bg-pink-500/25' },
+      { id: 'unfair_world', title: 'دنيا لئيمه',  emoji: '🌍', bg: 'bg-cyan-500/20',    text: 'text-cyan-300',    border: 'border-cyan-500/40',    bar: 'bg-cyan-400',    cal: 'bg-cyan-500/25' },
+    ];
+
+    function makeSvgAvatar(c1, c2, emoji) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#g)"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="56">${emoji}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_COUPLE_PHOTO = makeSvgAvatar('#FF3B6B', '#140812', '🖤');
+
+    const AVATAR_PRESETS = [
+      { label: 'Boy',   uri: makeSvgAvatar('#1D4ED8', '#0F172A', '👦') },
+      { label: 'Girl',  uri: makeSvgAvatar('#E11D48', '#4C0519', '👧') },
+      { label: 'CR7',   uri: makeSvgAvatar('#0F172A', '#16A34A', '⚽') },
+      { label: 'King',  uri: makeSvgAvatar('#D97706', '#451A03', '👑') },
+      { label: 'Queen', uri: makeSvgAvatar('#8B5CF6', '#3B0764', '👑') },
+      { label: 'Heart', uri: makeSvgAvatar('#FF3B6B', '#18181B', '❤️') },
+      { label: 'Fire',  uri: makeSvgAvatar('#EA580C', '#431407', '🔥') },
+      { label: 'Cat',   uri: makeSvgAvatar('#0D9488', '#042F2E', '🐱') },
+    ];
+
+    // App State
+    let db = null;
+    let unsubscribeRoom = null;
+    let activeRoomCode = null;
+    let activePartnerId = null; // 'p1' or 'p2'
+    let pendingPinPartner = null;
+    let roomState = null;
+    let draftCouplePhoto = DEFAULT_COUPLE_PHOTO;
+    let isMuted = localStorage.getItem(STORAGE_MUTE_KEY) === 'true';
+    let cooldownInterval = null;
+    let audioCtx = null;
+
+    // Helpers
+    function getTodayDateParts() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const d = now.getDate();
+      const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      return { y, m, d, key };
+    }
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+    function generateRoomCode() {
+      return 'W1-' + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    // Cookies
+    function setCookie(name, value, days = 365) {
+      try {
+        const exp = new Date(Date.now() + days * 864e5).toUTCString();
+        document.cookie = `${name}=${encodeURIComponent(value)}; expires=${exp}; path=/; SameSite=Lax`;
+      } catch (e) {}
+    }
+    function getCookie(name) {
+      try {
+        const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+        return match ? decodeURIComponent(match[1]) : null;
+      } catch (e) { return null; }
+    }
+    function deleteCookie(name) {
+      try {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+      } catch (e) {}
+    }
+
+    // Session Persistence
+    function saveSession() {
+      const payload = JSON.stringify({ roomCode: activeRoomCode, partnerId: activePartnerId });
+      localStorage.setItem(STORAGE_SESSION_KEY, payload);
+      setCookie('wa7ed_room', activeRoomCode || '');
+      setCookie('wa7ed_partner', activePartnerId || '');
+    }
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const roomCode = getCookie('wa7ed_room');
+      const partnerId = getCookie('wa7ed_partner');
+      if (roomCode) return { roomCode, partnerId: partnerId || null };
+      return null;
+    }
+    function clearSession() {
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+      deleteCookie('wa7ed_room');
+      deleteCookie('wa7ed_partner');
+    }
+
+    // Local Rooms Fallback
+    function getLocalRooms() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_ROOMS_KEY) || '{}'); }
+      catch (e) { return {}; }
+    }
+    function saveLocalRoom(room) {
+      const rooms = getLocalRooms();
+      rooms[room.roomCode] = room;
+      try { localStorage.setItem(STORAGE_ROOMS_KEY, JSON.stringify(rooms)); }
+      catch (e) { showToast('Storage Full', 'Photo may be too large for local storage.', true); }
+    }
+
+    // Firebase Init
+    function getActiveFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_FIREBASE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+    function initFirebase() {
+      const cfg = getActiveFirebaseConfig();
+      const badge = document.getElementById('welcome-sync-badge');
+      const status = document.getElementById('firebase-status-label');
+      if (!cfg || !cfg.projectId || typeof firebase === 'undefined') {
+        db = null;
+        if (badge) { badge.textContent = 'Local Mode'; badge.className = 'font-bold text-zinc-500'; }
+        if (status) { status.textContent = 'Status: Local Mode'; status.className = 'text-[11px] font-bold text-zinc-400'; }
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        db = firebase.firestore();
+        if (badge) { badge.textContent = 'Cloud Sync Active'; badge.className = 'font-bold text-emerald-400'; }
+        if (status) { status.textContent = `Status: Cloud Sync Active (${cfg.projectId})`; status.className = 'text-[11px] font-bold text-emerald-400'; }
+      } catch (e) {
+        db = null;
+        if (status) { status.textContent = 'Status: Connection Error'; status.className = 'text-[11px] font-bold text-rose-400'; }
+      }
+    }
+
+    function openCloudModal() {
+      const cfg = getActiveFirebaseConfig();
+      document.getElementById('firebase-config-textarea').value = cfg ? JSON.stringify(cfg, null, 2) : '';
+      document.getElementById('modal-cloud').classList.remove('hidden');
+    }
+    function closeCloudModal() {
+      document.getElementById('modal-cloud').classList.add('hidden');
+    }
+    function saveFirebaseConfig() {
+      const raw = document.getElementById('firebase-config-textarea').value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.projectId || !parsed.apiKey) throw new Error('Missing fields');
+        localStorage.setItem(STORAGE_FIREBASE_KEY, JSON.stringify(parsed));
+        showToast('Saved', 'Reloading to activate Cloud Sync...');
+        setTimeout(() => location.reload(), 600);
+      } catch (e) {
+        showToast('Invalid JSON', 'Please paste a valid Firebase config object.', true);
+      }
+    }
+    function clearFirebaseConfig() {
+      localStorage.removeItem(STORAGE_FIREBASE_KEY);
+      showToast('Reset', 'Switching back to Local Mode...');
+      setTimeout(() => location.reload(), 500);
+    }
+
+    // Room Sync
+    function subscribeToRoom(code) {
+      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      if (!db || !code) return;
+      unsubscribeRoom = db.collection('rooms').doc(code).onSnapshot((doc) => {
+        if (!doc.exists) return;
+        const remote = doc.data();
+        const prevEventId = roomState ? roomState.lastEventId : remote.lastEventId;
+        roomState = remote;
+        saveLocalRoom(roomState);
+        if (activePartnerId && remote.lastEventId && remote.lastEventId !== prevEventId && remote.lastEventActor !== activePartnerId) {
+          playSound(remote.lastEventSound || 'happy');
+          triggerVibration(remote.lastEventUrgent);
+          showToast(remote.lastEventTitle || 'Update', remote.lastEventBody || '', remote.lastEventUrgent);
+          sendBrowserNotification(remote.lastEventTitle || 'wa7ed', remote.lastEventBody || '', remote.lastEventUrgent);
+        }
+        if (document.getElementById('screen-app') && !document.getElementById('screen-app').classList.contains('hidden')) {
+          renderApp();
+        }
+      }, () => {});
+    }
+
+    async function persistRoom() {
+      if (!roomState) return;
+      saveLocalRoom(roomState);
+      if (db && roomState.roomCode) {
+        try { await db.collection('rooms').doc(roomState.roomCode).set(roomState, { merge: false }); }
+        catch (e) {}
+      }
+    }
+
+    // Image Compression
+    function compressImage(file, cb) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 160;
+          canvas.height = 160;
+          const ctx = canvas.getContext('2d');
+          const min = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, 160, 160);
+          cb(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function handleCreateCouplePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImage(file, (uri) => {
+        draftCouplePhoto = uri;
+        document.getElementById('create-couple-preview').src = uri;
+      });
+    }
+    function handleUpdateCouplePhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !roomState) return;
+      compressImage(file, (uri) => {
+        roomState.couplePhoto = uri;
+        persistRoom();
+        renderApp();
+        renderProfileTab();
+        showToast('Photo Updated', 'Shared couple photo has been saved.');
+      });
+    }
+
+    // Web Audio API Synthesized Sounds
+    const SOUND_PATTERNS = {
+      happy:        [{ f: 523.25, d: 0.12, t: 0,    type: 'sine',     g: 0.14 }, { f: 659.25, d: 0.12, t: 0.11, type: 'sine',     g: 0.14 }, { f: 783.99, d: 0.22, t: 0.22, type: 'sine', g: 0.16 }],
+      annoyed:      [{ f: 293.66, d: 0.16, t: 0,    type: 'sawtooth', g: 0.07 }, { f: 261.63, d: 0.24, t: 0.15, type: 'sawtooth', g: 0.06 }],
+      grumpy:       [{ f: 185.00, d: 0.18, t: 0,    type: 'square',   g: 0.06 }, { f: 155.56, d: 0.26, t: 0.16, type: 'square',   g: 0.06 }],
+      bored:        [{ f: 349.23, d: 0.22, t: 0,    type: 'triangle', g: 0.12 }, { f: 311.13, d: 0.30, t: 0.20, type: 'triangle', g: 0.10 }],
+      exhausted:    [{ f: 329.63, d: 0.28, t: 0,    type: 'sine',     g: 0.11 }, { f: 261.63, d: 0.38, t: 0.25, type: 'sine',     g: 0.09 }],
+      wtf:          [{ f: 620.00, d: 0.09, t: 0,    type: 'square',   g: 0.08 }, { f: 240.00, d: 0.28, t: 0.09, type: 'sawtooth', g: 0.09 }],
+      call_me:      [
+        { f: 440, d: 0.08, t: 0.00, type: 'sine', g: 0.15 }, { f: 480, d: 0.08, t: 0.00, type: 'sine', g: 0.12 },
+        { f: 440, d: 0.08, t: 0.12, type: 'sine', g: 0.15 }, { f: 480, d: 0.08, t: 0.12, type: 'sine', g: 0.12 },
+        { f: 440, d: 0.08, t: 0.24, type: 'sine', g: 0.15 }, { f: 480, d: 0.08, t: 0.24, type: 'sine', g: 0.12 },
+        { f: 440, d: 0.08, t: 0.50, type: 'sine', g: 0.15 }, { f: 480, d: 0.08, t: 0.50, type: 'sine', g: 0.12 },
+        { f: 440, d: 0.08, t: 0.62, type: 'sine', g: 0.15 }, { f: 480, d: 0.08, t: 0.62, type: 'sine', g: 0.12 },
+      ],
+      hate_college: [{ f: 220.00, d: 0.14, t: 0,    type: 'sawtooth', g: 0.08 }, { f: 196.00, d: 0.14, t: 0.13, type: 'sawtooth', g: 0.08 }, { f: 174.61, d: 0.28, t: 0.26, type: 'sawtooth', g: 0.07 }],
+      hate_work:    [{ f: 246.94, d: 0.14, t: 0,    type: 'square',   g: 0.06 }, { f: 207.65, d: 0.14, t: 0.13, type: 'square',   g: 0.06 }, { f: 164.81, d: 0.28, t: 0.26, type: 'square',   g: 0.06 }],
+      unfair_world: [{ f: 392.00, d: 0.22, t: 0,    type: 'triangle', g: 0.12 }, { f: 349.23, d: 0.22, t: 0.20, type: 'triangle', g: 0.11 }, { f: 293.66, d: 0.35, t: 0.40, type: 'triangle', g: 0.10 }],
+      kiss:         [{ f: 880.00, d: 0.07, t: 0,    type: 'sine',     g: 0.13 }, { f: 1174.66, d: 0.14, t: 0.07, type: 'sine',    g: 0.14 }],
+      love:         [{ f: 523.25, d: 0.16, t: 0,    type: 'triangle', g: 0.14 }, { f: 659.25, d: 0.16, t: 0.14, type: 'triangle', g: 0.14 }, { f: 1046.5, d: 0.30, t: 0.28, type: 'sine', g: 0.14 }],
+      miss:         [{ f: 587.33, d: 0.20, t: 0,    type: 'triangle', g: 0.13 }, { f: 493.88, d: 0.28, t: 0.18, type: 'triangle', g: 0.12 }],
+    };
+
+    function playSound(key) {
+      if (isMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const pattern = SOUND_PATTERNS[key] || SOUND_PATTERNS.happy;
+        const now = audioCtx.currentTime;
+        pattern.forEach(note => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = note.type || 'sine';
+          osc.frequency.setValueAtTime(note.f, now + note.t);
+          gain.gain.setValueAtTime(0.0001, now + note.t);
+          gain.gain.linearRampToValueAtTime(note.g || 0.1, now + note.t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + note.t + note.d);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + note.t);
+          osc.stop(now + note.t + note.d + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      localStorage.setItem(STORAGE_MUTE_KEY, isMuted ? 'true' : 'false');
+      document.getElementById('btn-mute').textContent = isMuted ? '🔇' : '🔊';
+      showToast(isMuted ? 'Sound Muted' : 'Sound Enabled', isMuted ? 'Audio effects turned off.' : 'Audio effects turned on.');
+    }
+
+    function triggerVibration(urgent = false) {
+      if (navigator.vibrate) {
+        navigator.vibrate(urgent ? [250, 120, 250, 120, 250] : [80]);
+      }
+    }
+
+    // Notifications & Toasts
+    function showToast(title, body, urgent = false) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto p-3.5 rounded-2xl glass-card flex items-start gap-3 animate-in border ${urgent ? 'border-emerald-400/60 bg-emerald-950/90' : 'border-rose-500/40'}`;
+      const iconSrc = (roomState && roomState.couplePhoto) || DEFAULT_COUPLE_PHOTO;
+      el.innerHTML = `
+        <img src="${iconSrc}" alt="" class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0" />
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-extrabold text-white truncate">${escapeHTML(title)}</p>
+          <p class="text-[11px] text-zinc-300 truncate">${escapeHTML(body)}</p>
+        </div>
+      `;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, urgent ? 4500 : 2800);
+    }
+
+    function updateNotifBanner() {
+      const banner = document.getElementById('notif-banner');
+      if (!('Notification' in window) || Notification.permission === 'granted' || Notification.permission === 'denied') {
+        banner.classList.add('hidden');
+      } else {
+        banner.classList.remove('hidden');
+      }
+    }
+
+    async function requestBrowserNotifications() {
+      if (!('Notification' in window)) {
+        showToast('Not Supported', 'Your browser does not support notifications.');
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updateNotifBanner();
+        if (perm === 'granted') {
+          showToast('Notifications Enabled', 'You will receive alerts for moods & actions.');
+          sendBrowserNotification('wa7ed', 'Notifications are now active!', false);
+        } else {
+          showToast('Permission Denied', 'Enable notifications in browser settings.', true);
+        }
+      } catch (e) {}
+    }
+
+    function sendBrowserNotification(title, body, urgent = false) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const icon = (roomState && roomState.couplePhoto) || DEFAULT_COUPLE_PHOTO;
+      try { new Notification(title, { body, icon, requireInteraction: urgent }); }
+      catch (e) {}
+    }
+
+    // Welcome Screen Logic
+    function switchWelcomeTab(tab) {
+      const isCreate = tab === 'create';
+      document.getElementById('panel-create-room').classList.toggle('hidden', !isCreate);
+      document.getElementById('panel-join-room').classList.toggle('hidden', isCreate);
+      document.getElementById('welcome-tab-create').className = isCreate
+        ? 'py-2.5 rounded-xl text-xs font-extrabold transition bg-[#FF3B6B] text-white shadow'
+        : 'py-2.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition';
+      document.getElementById('welcome-tab-join').className = !isCreate
+        ? 'py-2.5 rounded-xl text-xs font-extrabold transition bg-[#FF3B6B] text-white shadow'
+        : 'py-2.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition';
+    }
+
+    async function handleCreateRoom() {
+      const p1Name = document.getElementById('create-p1-name').value.trim() || 'mazen';
+      const p2Name = document.getElementById('create-p2-name').value.trim() || 'fatma';
+      const roomCode = (document.getElementById('create-room-code').value.trim() || generateRoomCode()).toUpperCase();
+      const password = document.getElementById('create-room-password').value.trim();
+      const err = document.getElementById('create-room-error');
+
+      if (password.length < 3) {
+        err.textContent = 'Room password must be at least 3 characters.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+
+      const today = getTodayDateParts();
+      roomState = {
+        roomCode,
+        password,
+        couplePhoto: draftCouplePhoto || DEFAULT_COUPLE_PHOTO,
+        createdAt: Date.now(),
+        kissesTotal: 0,
+        lastActionText: 'Tap any button to send an instant alert',
+        lastEventId: 0,
+        lastEventActor: null,
+        lastEventSound: 'happy',
+        lastEventTitle: '',
+        lastEventBody: '',
+        lastEventUrgent: false,
+        calendarSubject: 'p1',
+        selectedDay: today.d,
+        profiles: {
+          p1: { id: 'p1', name: p1Name, pin: '', avatar: AVATAR_PRESETS[0].uri, mood: 'happy', lastMoodAt: 0, updatedAt: formatTimeNow() },
+          p2: { id: 'p2', name: p2Name, pin: '', avatar: AVATAR_PRESETS[1].uri, mood: 'happy', lastMoodAt: 0, updatedAt: formatTimeNow() },
+        },
+        history: {
+          p1: { [today.key]: [{ mood: 'happy', time: formatTimeNow() }] },
+          p2: { [today.key]: [{ mood: 'happy', time: formatTimeNow() }] },
+        },
+        activities: [
+          { id: Date.now(), who: 'System', text: `Room ${roomCode} created`, time: formatTimeNow() }
+        ]
+      };
+
+      activeRoomCode = roomCode;
+      activePartnerId = null;
+      saveSession();
+      await persistRoom();
+      subscribeToRoom(roomCode);
+      showPinScreen();
+      showToast('Room Created', `Share code ${roomCode} with your partner.`);
+    }
+
+    async function handleJoinRoom() {
+      const code = document.getElementById('join-room-code').value.trim().toUpperCase();
+      const password = document.getElementById('join-room-password').value.trim();
+      const err = document.getElementById('join-room-error');
+
+      if (!code || !password) {
+        err.textContent = 'Enter both room code and password.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      let found = null;
+      if (db) {
+        try {
+          const doc = await db.collection('rooms').doc(code).get();
+          if (doc.exists) found = doc.data();
+        } catch (e) {}
+      }
+      if (!found) found = getLocalRooms()[code] || null;
+
+      if (!found) {
+        err.textContent = 'Room not found. Check the code.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (found.password !== password) {
+        err.textContent = 'Incorrect room password.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      err.classList.add('hidden');
+      roomState = found;
+      activeRoomCode = code;
+      activePartnerId = null;
+      saveLocalRoom(found);
+      saveSession();
+      subscribeToRoom(code);
+      showPinScreen();
+    }
+
+    function leaveRoom() {
+      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      clearSession();
+      activeRoomCode = null;
+      activePartnerId = null;
+      pendingPinPartner = null;
+      roomState = null;
+      showWelcomeScreen();
+    }
+
+    // Screen Navigation
+    function showWelcomeScreen() {
+      document.getElementById('screen-welcome').classList.remove('hidden');
+      document.getElementById('screen-pin').classList.add('hidden');
+      document.getElementById('screen-app').classList.add('hidden');
+      document.getElementById('create-room-code').value = generateRoomCode();
+      document.getElementById('create-couple-preview').src = draftCouplePhoto;
+    }
+
+    function showPinScreen() {
+      if (!roomState) return showWelcomeScreen();
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-pin').classList.remove('hidden');
+      document.getElementById('screen-app').classList.add('hidden');
+      document.getElementById('pin-couple-photo').src = roomState.couplePhoto || DEFAULT_COUPLE_PHOTO;
+      document.getElementById('pin-room-code').textContent = roomState.roomCode;
+      document.getElementById('pin-avatar-p1').src = roomState.profiles.p1.avatar;
+      document.getElementById('pin-name-p1').textContent = roomState.profiles.p1.name;
+      document.getElementById('pin-status-p1').textContent = roomState.profiles.p1.pin ? 'PIN Protected' : 'Set PIN';
+      document.getElementById('pin-avatar-p2').src = roomState.profiles.p2.avatar;
+      document.getElementById('pin-name-p2').textContent = roomState.profiles.p2.name;
+      document.getElementById('pin-status-p2').textContent = roomState.profiles.p2.pin ? 'PIN Protected' : 'Set PIN';
+      pendingPinPartner = null;
+      document.getElementById('pin-entry-box').classList.add('hidden');
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+    }
+
+    function selectPinPartner(pid) {
+      pendingPinPartner = pid;
+      const p = roomState.profiles[pid];
+      document.getElementById('pin-card-p1').classList.toggle('border-[#FF3B6B]', pid === 'p1');
+      document.getElementById('pin-card-p2').classList.toggle('border-[#FF3B6B]', pid === 'p2');
+      document.getElementById('pin-entry-box').classList.remove('hidden');
+      document.getElementById('pin-entry-label').textContent = p.pin
+        ? `Enter 4-digit PIN for ${p.name}`
+        : `Create a new 4-digit PIN for ${p.name}`;
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('pin-input').focus();
+    }
+
+    function submitPin() {
+      if (!pendingPinPartner || !roomState) return;
+      const input = document.getElementById('pin-input').value.trim();
+      const err = document.getElementById('pin-error');
+      if (!/^\d{4}$/.test(input)) {
+        err.textContent = 'PIN must be exactly 4 digits.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const profile = roomState.profiles[pendingPinPartner];
+      if (!profile.pin) {
+        profile.pin = input;
+        persistRoom();
+        showToast('PIN Set', `Private PIN created for ${profile.name}.`);
+      } else if (profile.pin !== input) {
+        err.textContent = 'Incorrect PIN. Try again.';
+        err.classList.remove('hidden');
+        return;
+      }
+      activePartnerId = pendingPinPartner;
+      saveSession();
+      showAppScreen();
+    }
+
+    function lockAndSwitch() {
+      activePartnerId = null;
+      saveSession();
+      showPinScreen();
+    }
+
+    function showAppScreen() {
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-pin').classList.add('hidden');
+      document.getElementById('screen-app').classList.remove('hidden');
+      document.getElementById('btn-mute').textContent = isMuted ? '🔇' : '🔊';
+      updateNotifBanner();
+      renderApp();
+      startCooldownTicker();
+    }
+
+    // Tabs (5 Tabs)
+    function switchTab(tab) {
+      ['home', 'calendar', 'journey', 'shela', 'profiles'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).className = t === tab
+          ? 'flex-1 py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-extrabold transition bg-[#FF3B6B] text-white'
+          : 'flex-1 py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold text-zinc-400 hover:text-white transition';
+      });
+      if (tab === 'calendar') renderCalendar();
+      if (tab === 'profiles') renderProfileTab();
+    }
+
+    // Cooldown Timer
+    function getRemainingCooldownMs() {
+      if (!roomState || !activePartnerId) return 0;
+      const last = roomState.profiles[activePartnerId].lastMoodAt || 0;
+      return Math.max(0, COOLDOWN_MS - (Date.now() - last));
+    }
+
+    function formatMMSS(ms) {
+      const totalSec = Math.ceil(ms / 1000);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function startCooldownTicker() {
+      if (cooldownInterval) clearInterval(cooldownInterval);
+      cooldownInterval = setInterval(() => {
+        if (!roomState || !activePartnerId) return;
+        updateCooldownUI();
+      }, 1000);
+    }
+
+    function updateCooldownUI() {
+      const rem = getRemainingCooldownMs();
+      const badge = document.getElementById('cooldown-badge');
+      const locked = rem > 0;
+      if (locked) {
+        badge.classList.remove('hidden');
+        badge.textContent = `⏳ ${formatMMSS(rem)}`;
+      } else {
+        badge.classList.add('hidden');
+      }
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.disabled = locked;
+        btn.classList.toggle('opacity-50', locked);
+        btn.classList.toggle('cursor-not-allowed', locked);
+      });
+    }
+
+    // Core Mood & Action Logic
+    function getMoodObj(id) {
+      return MOODS.find(m => m.id === id) || MOODS[0];
+    }
+
+    function selectMood(moodId) {
+      if (!roomState || !activePartnerId) return;
+      const rem = getRemainingCooldownMs();
+      if (rem > 0) {
+        showToast('Cooldown Active', `Wait ${formatMMSS(rem)} before changing your mood.`);
+        return;
+      }
+      const me = roomState.profiles[activePartnerId];
+      const mood = getMoodObj(moodId);
+      const nowTime = formatTimeNow();
+      const today = getTodayDateParts();
+
+      me.mood = moodId;
+      me.lastMoodAt = Date.now();
+      me.updatedAt = nowTime;
+
+      if (!roomState.history[activePartnerId]) roomState.history[activePartnerId] = {};
+      if (!roomState.history[activePartnerId][today.key]) roomState.history[activePartnerId][today.key] = [];
+      roomState.history[activePartnerId][today.key].push({ mood: moodId, time: nowTime });
+
+      roomState.activities.unshift({
+        id: Date.now(),
+        who: me.name,
+        text: `${mood.emoji} ${mood.title}`,
+        time: nowTime
+      });
+      if (roomState.activities.length > 30) roomState.activities.length = 30;
+
+      const title = `${mood.emoji} ${me.name}`;
+      const body = mood.title;
+      roomState.lastEventId = Date.now();
+      roomState.lastEventActor = activePartnerId;
+      roomState.lastEventSound = moodId;
+      roomState.lastEventTitle = title;
+      roomState.lastEventBody = body;
+      roomState.lastEventUrgent = Boolean(mood.urgent);
+
+      playSound(moodId);
+      triggerVibration(Boolean(mood.urgent));
+      showToast(title, body, Boolean(mood.urgent));
+      sendBrowserNotification(title, body, Boolean(mood.urgent));
+      persistRoom();
+      renderApp();
+    }
+
+    function triggerAction(type) {
+      if (!roomState || !activePartnerId) return;
+      const me = roomState.profiles[activePartnerId];
+      const partnerId = activePartnerId === 'p1' ? 'p2' : 'p1';
+      const partner = roomState.profiles[partnerId];
+      const nowTime = formatTimeNow();
+
+      let title = '';
+      let body = '';
+      let feedText = '';
+
+      if (type === 'kiss') {
+        roomState.kissesTotal = (roomState.kissesTotal || 0) + 1;
+        title = `💋 Kiss from ${me.name}`;
+        body = `${me.name} sent a kiss to ${partner.name}`;
+        feedText = 'Sent a Kiss 💋';
+      } else if (type === 'love') {
+        title = `❤️ Love You from ${me.name}`;
+        body = `${me.name} loves ${partner.name}`;
+        feedText = 'Sent Love You ❤️';
+      } else if (type === 'miss') {
+        title = `🫂 Miss You from ${me.name}`;
+        body = `${me.name} misses ${partner.name}`;
+        feedText = 'Sent Miss You 🫂';
+      }
+
+      roomState.lastActionText = `${me.name}: ${feedText} • ${nowTime}`;
+      roomState.activities.unshift({ id: Date.now(), who: me.name, text: feedText, time: nowTime });
+      if (roomState.activities.length > 30) roomState.activities.length = 30;
+
+      roomState.lastEventId = Date.now();
+      roomState.lastEventActor = activePartnerId;
+      roomState.lastEventSound = type;
+      roomState.lastEventTitle = title;
+      roomState.lastEventBody = body;
+      roomState.lastEventUrgent = false;
+
+      playSound(type);
+      triggerVibration(false);
+      showToast(title, body, false);
+      sendBrowserNotification(title, body, false);
+      persistRoom();
+      renderApp();
+    }
+
+    // Rendering
+    function renderApp() {
+      if (!roomState || !activePartnerId) return;
+      const me = roomState.profiles[activePartnerId];
+      document.getElementById('header-couple-photo').src = roomState.couplePhoto || DEFAULT_COUPLE_PHOTO;
+      document.getElementById('header-room-code').textContent = roomState.roomCode;
+      document.getElementById('header-active-user').textContent = me.name;
+      document.getElementById('kisses-counter').textContent = roomState.kissesTotal || 0;
+      document.getElementById('last-action-label').textContent = roomState.lastActionText || 'Tap any button to send an instant alert';
+
+      renderLiveCards();
+      renderMoodGrid();
+      updateCooldownUI();
+      renderActivityFeed();
+    }
+
+    function renderLiveCards() {
+      const grid = document.getElementById('live-cards-grid');
+      grid.innerHTML = ['p1', 'p2'].map(pid => {
+        const p = roomState.profiles[pid];
+        const m = getMoodObj(p.mood);
+        const isMe = pid === activePartnerId;
+        return `
+          <div class="glass-card rounded-3xl p-3.5 flex flex-col items-center text-center gap-2 border ${isMe ? 'border-rose-500/40' : 'border-white/10'}">
+            <div class="relative">
+              <img src="${p.avatar}" alt="${escapeHTML(p.name)}" class="w-14 h-14 rounded-2xl object-cover border border-white/15" />
+              <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#0F0F14] border border-white/15 flex items-center justify-center text-sm">${m.emoji}</span>
+            </div>
+            <div class="min-w-0 w-full">
+              <p class="text-xs font-extrabold text-white truncate">${escapeHTML(p.name)} ${isMe ? '<span class="text-[9px] text-rose-400">(You)</span>' : ''}</p>
+              <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${m.bg} ${m.text} border ${m.border}">${m.title}</span>
+            </div>
+            <p class="text-[10px] text-zinc-500 font-medium">${escapeHTML(p.updatedAt || 'Now')}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMoodGrid() {
+      const me = roomState.profiles[activePartnerId];
+      const grid = document.getElementById('mood-grid');
+      grid.innerHTML = MOODS.map(m => {
+        const active = me.mood === m.id;
+        return `
+          <button type="button" onclick="selectMood('${m.id}')"
+            class="mood-btn p-3 rounded-2xl flex items-center justify-between gap-2 border text-right ${active ? `${m.bg} ${m.border} ring-1 ring-white/20` : 'bg-[#16161E] border-white/5 hover:border-white/20'}">
+            <span class="text-2xl leading-none shrink-0">${m.emoji}</span>
+            <span class="text-sm font-extrabold ${active ? m.text : 'text-zinc-100'} truncate">${m.title}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActivityFeed() {
+      const list = document.getElementById('activity-feed');
+      const items = roomState.activities || [];
+      if (!items.length) {
+        list.innerHTML = `<p class="text-xs text-zinc-500 text-center py-2">No activity yet.</p>`;
+        return;
+      }
+      list.innerHTML = items.slice(0, 12).map(a => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#16161E] border border-white/5">
+          <p class="text-xs text-zinc-200 truncate"><span class="font-bold text-white">${escapeHTML(a.who)}</span> • ${escapeHTML(a.text)}</p>
+          <span class="text-[10px] text-zinc-500 shrink-0">${escapeHTML(a.time)}</span>
+        </div>
+      `).join('');
+    }
+
+    // Calendar / Month Log
+    function setCalendarSubject(pid) {
+      if (!roomState) return;
+      roomState.calendarSubject = pid;
+      renderCalendar();
+    }
+
+    function inspectDay(dayNum) {
+      if (!roomState) return;
+      roomState.selectedDay = dayNum;
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      if (!roomState) return;
+      const subject = roomState.calendarSubject || activePartnerId || 'p1';
+      const today = getTodayDateParts();
+      const firstDay = new Date(today.y, today.m, 1).getDay();
+      const daysInMonth = new Date(today.y, today.m + 1, 0).getDate();
+      const monthName = new Date(today.y, today.m, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('calendar-month-label').textContent = monthName;
+
+      const btnP1 = document.getElementById('cal-btn-p1');
+      const btnP2 = document.getElementById('cal-btn-p2');
+      btnP1.textContent = roomState.profiles.p1.name;
+      btnP2.textContent = roomState.profiles.p2.name;
+      btnP1.className = subject === 'p1' ? 'px-3 py-1 rounded-lg text-[11px] font-bold bg-[#FF3B6B] text-white transition' : 'px-3 py-1 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white transition';
+      btnP2.className = subject === 'p2' ? 'px-3 py-1 rounded-lg text-[11px] font-bold bg-[#FF3B6B] text-white transition' : 'px-3 py-1 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white transition';
+
+      const userHistory = (roomState.history && roomState.history[subject]) || {};
+      const selectedDay = roomState.selectedDay || today.d;
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+
+      const counts = {};
+      let totalLogs = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${today.y}-${String(today.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const entries = userHistory[key] || [];
+        let domMood = null;
+        if (entries.length) {
+          const dayCounts = {};
+          entries.forEach(e => {
+            dayCounts[e.mood] = (dayCounts[e.mood] || 0) + 1;
+            counts[e.mood] = (counts[e.mood] || 0) + 1;
+            totalLogs++;
+          });
+          domMood = getMoodObj(Object.entries(dayCounts).sort((a, b) => b[1] - a[1])[0][0]);
+        }
+        const isSel = d === selectedDay;
+        html += `
+          <button type="button" onclick="inspectDay(${d})"
+            class="aspect-square rounded-xl flex flex-col items-center justify-center border text-xs font-bold transition ${domMood ? `${domMood.cal} ${domMood.border}` : 'bg-[#16161E] border-white/5 text-zinc-500'} ${isSel ? 'ring-2 ring-[#FF3B6B]' : ''}">
+            <span class="text-[10px] leading-none text-zinc-200">${d}</span>
+            <span class="text-sm leading-none mt-0.5">${domMood ? domMood.emoji : ''}</span>
+          </button>
+        `;
+      }
+      document.getElementById('calendar-days-grid').innerHTML = html;
+
+      // Day Inspector
+      const selKey = `${today.y}-${String(today.m + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
+      const selEntries = userHistory[selKey] || [];
+      document.getElementById('day-inspector-title').textContent = `${roomState.profiles[subject].name} • Day ${selectedDay}`;
+      document.getElementById('day-inspector-list').innerHTML = selEntries.length
+        ? selEntries.map(e => {
+            const m = getMoodObj(e.mood);
+            return `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#16161E] border border-white/5">
+              <span class="text-xs font-bold ${m.text}">${m.emoji} ${m.title}</span>
+              <span class="text-[10px] text-zinc-500">${escapeHTML(e.time)}</span>
+            </div>`;
+          }).join('')
+        : `<p class="text-xs text-zinc-500 text-center py-2">No moods logged on this day.</p>`;
+
+      // Monthly Breakdown
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      document.getElementById('monthly-breakdown').innerHTML = totalLogs
+        ? sorted.map(([mid, cnt]) => {
+            const m = getMoodObj(mid);
+            const pct = Math.round((cnt / totalLogs) * 100);
+            return `<div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="${m.text}">${m.emoji} ${m.title}</span>
+                <span class="text-zinc-400">${pct}% (${cnt})</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[#16161E] overflow-hidden">
+                <div class="h-full rounded-full ${m.bar}" style="width: ${pct}%"></div>
+              </div>
+            </div>`;
+          }).join('')
+        : `<p class="text-xs text-zinc-500 text-center py-2">No data for this month yet.</p>`;
+    }
+
+    // Profiles Tab
+    function renderProfileTab() {
+      if (!roomState || !activePartnerId) return;
+      const p = roomState.profiles[activePartnerId];
+      const partnerId = activePartnerId === 'p1' ? 'p2' : 'p1';
+      document.getElementById('edit-avatar-preview').src = p.avatar;
+      document.getElementById('edit-name-input').value = p.name;
+      document.getElementById('edit-pin-input').value = p.pin || '';
+      document.getElementById('settings-couple-photo').src = roomState.couplePhoto || DEFAULT_COUPLE_PHOTO;
+      document.getElementById('settings-room-code').textContent = roomState.roomCode;
+      document.getElementById('locked-partner-label').textContent = `${roomState.profiles[partnerId].name}'s Profile is Locked`;
+
+      document.getElementById('avatar-presets-grid').innerHTML = AVATAR_PRESETS.map((av, idx) => `
+        <button type="button" onclick="selectAvatarPreset(${idx})"
+          class="p-2 rounded-2xl bg-[#16161E] border ${p.avatar === av.uri ? 'border-[#FF3B6B]' : 'border-white/10'} flex flex-col items-center gap-1 hover:border-rose-500/50 transition">
+          <img src="${av.uri}" alt="${av.label}" class="w-9 h-9 rounded-xl object-cover" />
+          <span class="text-[10px] font-bold text-zinc-300">${av.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectAvatarPreset(idx) {
+      if (!roomState || !activePartnerId || !AVATAR_PRESETS[idx]) return;
+      roomState.profiles[activePartnerId].avatar = AVATAR_PRESETS[idx].uri;
+      document.getElementById('edit-avatar-preview').src = AVATAR_PRESETS[idx].uri;
+      persistRoom();
+      renderProfileTab();
+      renderLiveCards();
+    }
+
+    function saveOwnProfile() {
+      if (!roomState || !activePartnerId) return;
+      const name = document.getElementById('edit-name-input').value.trim();
+      const pin = document.getElementById('edit-pin-input').value.trim();
+      if (!name) {
+        showToast('Name Required', 'Display name cannot be empty.', true);
+        return;
+      }
+      if (!/^\d{4}$/.test(pin)) {
+        showToast('Invalid PIN', 'PIN must be exactly 4 digits.', true);
+        return;
+      }
+      roomState.profiles[activePartnerId].name = name;
+      roomState.profiles[activePartnerId].pin = pin;
+      persistRoom();
+      renderApp();
+      renderProfileTab();
+      showToast('Profile Saved', 'Your changes have been saved.');
+    }
+
+    function copyRoomCode() {
+      if (!roomState) return;
+      const code = roomState.roomCode;
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(temp);
+      showToast('Copied', `Room code ${code} copied to clipboard.`);
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', async () => {
+      initFirebase();
+      const session = loadSession();
+      if (session && session.roomCode) {
+        let found = null;
+        if (db) {
+          try {
+            const doc = await db.collection('rooms').doc(session.roomCode).get();
+            if (doc.exists) found = doc.data();
+          } catch (e) {}
+        }
+        if (!found) found = getLocalRooms()[session.roomCode] || null;
+        if (found) {
+          roomState = found;
+          activeRoomCode = found.roomCode;
+          subscribeToRoom(activeRoomCode);
+          if (session.partnerId && found.profiles[session.partnerId]) {
+            activePartnerId = session.partnerId;
+            showAppScreen();
+          } else {
+            showPinScreen();
+          }
+          return;
+        }
+      }
+      showWelcomeScreen();
+    });
+  </script>
+</body>
+</html>
