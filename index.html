@@ -291,7 +291,7 @@
       <!-- Side-by-Side Partner Cards -->
       <section class="grid grid-cols-2 gap-3" id="live-cards-grid"></section>
 
-      <!-- 3 Simple Action Buttons (No floating animations, No Tips button) -->
+      <!-- 3 Simple Action Buttons -->
       <section class="glass-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#FF3B6B]">Quick Actions</span>
@@ -337,6 +337,19 @@
         <div id="mood-grid" class="grid grid-cols-2 gap-2.5"></div>
       </section>
 
+      <!-- wa7ed Extras: Days Counter & Mood History -->
+      <section id="wa7ed-extras" class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between text-xs text-zinc-300 bg-[#16161E] border border-white/5 px-3 py-2 rounded-2xl">
+          <span class="font-bold">عدّاد الروم</span>
+          <strong id="wa7ed-days-counter" class="text-rose-400">يوم 1</strong>
+        </div>
+
+        <div class="bg-[#16161E] border border-white/5 p-3 rounded-2xl space-y-2">
+          <div class="text-xs font-bold text-zinc-300">سجل المودز الأخير</div>
+          <ul id="wa7ed-mood-history" class="space-y-1.5 text-xs text-zinc-400"></ul>
+        </div>
+      </section>
+
       <!-- Quick Access Card to Month Log -->
       <button type="button" onclick="switchTab('calendar')"
         class="w-full glass-card rounded-2xl p-3.5 flex items-center justify-between hover:border-rose-500/40 transition">
@@ -365,7 +378,6 @@
             <h2 class="text-base font-extrabold text-white">Month Log</h2>
             <p id="calendar-month-label" class="text-[11px] font-semibold text-zinc-400"></p>
           </div>
-          <!-- Switch between Partner 1 & Partner 2 -->
           <div class="flex items-center gap-1 p-1 rounded-xl bg-[#16161E] border border-white/5">
             <button id="cal-btn-p1" type="button" onclick="setCalendarSubject('p1')"
               class="px-3 py-1 rounded-lg text-[11px] font-bold transition"></button>
@@ -374,22 +386,18 @@
           </div>
         </div>
 
-        <!-- Weekday Headers -->
         <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-500 uppercase">
           <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
         </div>
 
-        <!-- Days Grid -->
         <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5"></div>
       </section>
 
-      <!-- Selected Day Inspector -->
       <section class="glass-card rounded-3xl p-4 space-y-2.5">
         <h3 id="day-inspector-title" class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Day Details</h3>
         <div id="day-inspector-list" class="space-y-1.5"></div>
       </section>
 
-      <!-- Monthly Breakdown Bars -->
       <section class="glass-card rounded-3xl p-4 space-y-3">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-200">Monthly Breakdown</h3>
         <div id="monthly-breakdown" class="space-y-2.5"></div>
@@ -430,7 +438,6 @@
 
     <!-- ==================== TAB 5: PROFILES ==================== -->
     <main id="tab-profiles" class="hidden space-y-4 animate-in">
-      <!-- Edit Own Profile -->
       <section class="glass-card rounded-3xl p-4 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-extrabold text-white">Your Profile</h2>
@@ -447,7 +454,6 @@
           </div>
         </div>
 
-        <!-- Preset Internal Avatars -->
         <div class="space-y-2">
           <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Choose Avatar Preset</p>
           <div id="avatar-presets-grid" class="grid grid-cols-4 gap-2"></div>
@@ -465,7 +471,6 @@
         </button>
       </section>
 
-      <!-- Shared Couple Photo & Room Controls -->
       <section class="glass-card rounded-3xl p-4 space-y-3">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">Room Settings</h3>
         <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#16161E] border border-white/10">
@@ -542,7 +547,7 @@
         <button type="button" onclick="closeCloudModal()" class="w-8 h-8 rounded-xl bg-white/5 text-zinc-400 hover:text-white">✕</button>
       </div>
       <p class="text-xs text-zinc-400 leading-relaxed">
-        Paste your Firebase config JSON below to sync rooms live under <code class="text-rose-300">rooms/{roomId}</code> in Firestore. Only you (the Firebase project owner) have admin access to view all rooms.
+        Paste your Firebase config JSON below to sync rooms live under <code class="text-rose-300">rooms/{roomId}</code> in Firestore.
       </p>
       <textarea id="firebase-config-textarea" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
         class="w-full p-3 rounded-2xl bg-[#16161E] border border-zinc-700 text-xs font-mono text-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#FF3B6B]"></textarea>
@@ -560,33 +565,30 @@
     </div>
   </div>
 
-  <!-- Firebase JS SDK v10 Compat (App + Firestore) -->
+  <!-- Firebase JS SDK v10 Compat -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 
   <script>
-    // =========================================================================
-    // ADMIN CONFIG: Paste your Firebase Web App config here for global sync.
-    // Leave null to run in Local Mode or configure dynamically via the modal.
-    // =========================================================================
-   const DEFAULT_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyDW_a2GyCSlBqlsfII5E40s5cLZ4sdtg3M",
-  authDomain: "wa7ed-a980e.firebaseapp.com",
-  projectId: "wa7ed-a980e",
-  storageBucket: "wa7ed-a980e.firebasestorage.app",
-  messagingSenderId: "879253017187",
-  appId: "1:879253017187:web:95cefba56c75ef90ae9e56",
-  measurementId: "G-2NMNHHSGZT"
-};
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDW_a2GyCSlBqlsfII5E40s5cLZ4sdtg3M",
+      authDomain: "wa7ed-a980e.firebaseapp.com",
+      projectId: "wa7ed-a980e",
+      storageBucket: "wa7ed-a980e.firebasestorage.app",
+      messagingSenderId: "879253017187",
+      appId: "1:879253017187:web:95cefba56c75ef90ae9e56",
+      measurementId: "G-2NMNHHSGZT"
+    };
+
+    const WA7ED_VAPID_KEY = "BKP3-UKK6FRJF6e7pXJjnK0V0l-LnRvN6BRF5djw4cpa3l5vzQ35wCc-0bYR2VoYCmT07K4GXCmFB60o4G-D7JA";
 
     const STORAGE_ROOMS_KEY = 'wa7ed_rooms_v1';
     const STORAGE_SESSION_KEY = 'wa7ed_session_v1';
     const STORAGE_FIREBASE_KEY = 'wa7ed_firebase_cfg_v1';
     const STORAGE_MUTE_KEY = 'wa7ed_mute_v1';
-    const COOLDOWN_MS = 60 * 60 * 1000; // 60 minutes
+    const COOLDOWN_MS = 60 * 60 * 1000;
 
-    // Exactly 10 Arabic-ONLY moods
     const MOODS = [
       { id: 'happy',        title: 'مبسوط',       emoji: '😊', bg: 'bg-amber-500/20',   text: 'text-amber-300',   border: 'border-amber-500/40',   bar: 'bg-amber-400',   cal: 'bg-amber-500/25' },
       { id: 'annoyed',      title: 'متضايق',      emoji: '😒', bg: 'bg-orange-500/20',  text: 'text-orange-300',  border: 'border-orange-500/40',  bar: 'bg-orange-500',  cal: 'bg-orange-500/25' },
@@ -618,11 +620,10 @@
       { label: 'Cat',   uri: makeSvgAvatar('#0D9488', '#042F2E', '🐱') },
     ];
 
-    // App State
     let db = null;
     let unsubscribeRoom = null;
     let activeRoomCode = null;
-    let activePartnerId = null; // 'p1' or 'p2'
+    let activePartnerId = null;
     let pendingPinPartner = null;
     let roomState = null;
     let draftCouplePhoto = DEFAULT_COUPLE_PHOTO;
@@ -630,7 +631,6 @@
     let cooldownInterval = null;
     let audioCtx = null;
 
-    // Helpers
     function getTodayDateParts() {
       const now = new Date();
       const y = now.getFullYear();
@@ -649,7 +649,6 @@
       return 'W1-' + Math.floor(1000 + Math.random() * 9000);
     }
 
-    // Cookies
     function setCookie(name, value, days = 365) {
       try {
         const exp = new Date(Date.now() + days * 864e5).toUTCString();
@@ -663,12 +662,9 @@
       } catch (e) { return null; }
     }
     function deleteCookie(name) {
-      try {
-        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-      } catch (e) {}
+      try { document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`; } catch (e) {}
     }
 
-    // Session Persistence
     function saveSession() {
       const payload = JSON.stringify({ roomCode: activeRoomCode, partnerId: activePartnerId });
       localStorage.setItem(STORAGE_SESSION_KEY, payload);
@@ -691,7 +687,6 @@
       deleteCookie('wa7ed_partner');
     }
 
-    // Local Rooms Fallback
     function getLocalRooms() {
       try { return JSON.parse(localStorage.getItem(STORAGE_ROOMS_KEY) || '{}'); }
       catch (e) { return {}; }
@@ -703,7 +698,6 @@
       catch (e) { showToast('Storage Full', 'Photo may be too large for local storage.', true); }
     }
 
-    // Firebase Init
     function getActiveFirebaseConfig() {
       try {
         const saved = localStorage.getItem(STORAGE_FIREBASE_KEY);
@@ -724,6 +718,7 @@
       try {
         if (!firebase.apps.length) firebase.initializeApp(cfg);
         db = firebase.firestore();
+        window.db = db;
         if (badge) { badge.textContent = 'Cloud Sync Active'; badge.className = 'font-bold text-emerald-400'; }
         if (status) { status.textContent = `Status: Cloud Sync Active (${cfg.projectId})`; status.className = 'text-[11px] font-bold text-emerald-400'; }
       } catch (e) {
@@ -731,28 +726,62 @@
         if (status) { status.textContent = 'Status: Connection Error'; status.className = 'text-[11px] font-bold text-rose-400'; }
       }
     }
-async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
-  if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
-  if (!roomId || !memberKey || !vapidKey) return;
 
-  const permission = await Notification.requestPermission();
-  if (permission !== "granted") return;
+    async function enableRoomPushNotifications(roomId, memberKey, vapidKey = WA7ED_VAPID_KEY) {
+      if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+      if (!roomId || !memberKey || !vapidKey) return;
 
-  const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-  const messaging = firebase.messaging();
-  const token = await messaging.getToken({
-    vapidKey,
-    serviceWorkerRegistration: registration
-  });
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") return;
 
-  const targetDb = window.db || (typeof db !== "undefined" ? db : null);
-  if (!token || !targetDb) return;
+      const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+      const messaging = firebase.messaging();
+      const token = await messaging.getToken({
+        vapidKey,
+        serviceWorkerRegistration: registration
+      });
 
-  await targetDb.collection("rooms").doc(roomId).set(
-    { pushTokens: { [memberKey]: token } },
-    { merge: true }
-  );
-}
+      const targetDb = window.db || db;
+      if (!token || !targetDb) return;
+
+      await targetDb.collection("rooms").doc(roomId).set(
+        { pushTokens: { [memberKey]: token } },
+        { merge: true }
+      );
+    }
+
+    async function recordRoomDeviceAndSession(roomCode, memberKey) {
+      const targetDb = window.db || db;
+      if (!targetDb || !roomCode) return;
+      const key = memberKey || "guest";
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      const deviceInfo = {
+        memberKey: key,
+        userAgent: navigator.userAgent,
+        platform: navigator.platform || "unknown",
+        language: navigator.language || "unknown",
+        isPWA: isStandalone,
+        screen: `${window.screen.width}x${window.screen.height}`,
+        lastSeenAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      try {
+        await targetDb.collection("rooms").doc(roomCode).set(
+          {
+            devices: { [key]: deviceInfo },
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          },
+          { merge: true }
+        );
+        await targetDb.collection("rooms").doc(roomCode).collection("sessions").add(deviceInfo);
+      } catch (err) {
+        console.warn("Device tracking error:", err);
+      }
+    }
+
     function openCloudModal() {
       const cfg = getActiveFirebaseConfig();
       document.getElementById('firebase-config-textarea').value = cfg ? JSON.stringify(cfg, null, 2) : '';
@@ -779,7 +808,14 @@ async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
       setTimeout(() => location.reload(), 500);
     }
 
-    // Room Sync
+    function triggerInAppAlert(title, body, urgent = false) {
+      showToast(title, body, urgent);
+      triggerVibration(urgent);
+      if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+        sendBrowserNotification(title, body, urgent);
+      }
+    }
+
     function subscribeToRoom(code) {
       if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
       if (!db || !code) return;
@@ -787,13 +823,11 @@ async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
         if (!doc.exists) return;
         const remote = doc.data();
         const prevEventId = roomState ? roomState.lastEventId : remote.lastEventId;
-        roomState = remote;
+        roomState = { ...roomState, ...remote };
         saveLocalRoom(roomState);
         if (activePartnerId && remote.lastEventId && remote.lastEventId !== prevEventId && remote.lastEventActor !== activePartnerId) {
           playSound(remote.lastEventSound || 'happy');
-          triggerVibration(remote.lastEventUrgent);
-          showToast(remote.lastEventTitle || 'Update', remote.lastEventBody || '', remote.lastEventUrgent);
-          sendBrowserNotification(remote.lastEventTitle || 'wa7ed', remote.lastEventBody || '', remote.lastEventUrgent);
+          triggerInAppAlert(remote.lastEventTitle || 'Update', remote.lastEventBody || '', Boolean(remote.lastEventUrgent));
         }
         if (document.getElementById('screen-app') && !document.getElementById('screen-app').classList.contains('hidden')) {
           renderApp();
@@ -805,12 +839,11 @@ async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
       if (!roomState) return;
       saveLocalRoom(roomState);
       if (db && roomState.roomCode) {
-        try { await db.collection('rooms').doc(roomState.roomCode).set(roomState, { merge: false }); }
+        try { await db.collection('rooms').doc(roomState.roomCode).set(roomState, { merge: true }); }
         catch (e) {}
       }
     }
 
-    // Image Compression
     function compressImage(file, cb) {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -848,7 +881,6 @@ async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
       });
     }
 
-    // Web Audio API Synthesized Sounds
     const SOUND_PATTERNS = {
       happy:        [{ f: 523.25, d: 0.12, t: 0,    type: 'sine',     g: 0.14 }, { f: 659.25, d: 0.12, t: 0.11, type: 'sine',     g: 0.14 }, { f: 783.99, d: 0.22, t: 0.22, type: 'sine', g: 0.16 }],
       annoyed:      [{ f: 293.66, d: 0.16, t: 0,    type: 'sawtooth', g: 0.07 }, { f: 261.63, d: 0.24, t: 0.15, type: 'sawtooth', g: 0.06 }],
@@ -903,11 +935,10 @@ async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
 
     function triggerVibration(urgent = false) {
       if (navigator.vibrate) {
-        navigator.vibrate(urgent ? [250, 120, 250, 120, 250] : [80]);
+        navigator.vibrate(urgent ? [250, 120, 250, 120, 250] : [120, 60, 120]);
       }
     }
 
-    // Notifications & Toasts
     function showToast(title, body, urgent = false) {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
@@ -944,6 +975,9 @@ async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
         if (perm === 'granted') {
           showToast('Notifications Enabled', 'You will receive alerts for moods & actions.');
           sendBrowserNotification('wa7ed', 'Notifications are now active!', false);
+          if (activeRoomCode && activePartnerId) {
+            enableRoomPushNotifications(activeRoomCode, activePartnerId, WA7ED_VAPID_KEY).catch(() => {});
+          }
         } else {
           showToast('Permission Denied', 'Enable notifications in browser settings.', true);
         }
@@ -957,7 +991,6 @@ async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
       catch (e) {}
     }
 
-    // Welcome Screen Logic
     function switchWelcomeTab(tab) {
       const isCreate = tab === 'create';
       document.getElementById('panel-create-room').classList.toggle('hidden', !isCreate);
@@ -998,6 +1031,8 @@ async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
         lastEventTitle: '',
         lastEventBody: '',
         lastEventUrgent: false,
+        lastEvent: null,
+        moodHistory: [],
         calendarSubject: 'p1',
         selectedDay: today.d,
         profiles: {
@@ -1016,10 +1051,10 @@ async function enableRoomPushNotifications(roomId, memberKey, vapidKey) {
       activeRoomCode = roomCode;
       activePartnerId = null;
       saveSession();
-      const WA7ED_VAPID_KEY = "BKP3-UKK6FRJF6e7pXJjnK0V0l-LnRvN6BRF5djw4cpa3l5vzQ35wCc-0bYR2VoYCmT07K4GXCmFB60o4G-D7JA";
-enableRoomPushNotifications(roomCode, "partnerA", WA7ED_VAPID_KEY).catch(() => {});
       await persistRoom();
       subscribeToRoom(roomCode);
+      recordRoomDeviceAndSession(roomCode, 'p1');
+      enableRoomPushNotifications(roomCode, 'p1', WA7ED_VAPID_KEY).catch(() => {});
       showPinScreen();
       showToast('Room Created', `Share code ${roomCode} with your partner.`);
     }
@@ -1041,7 +1076,6 @@ enableRoomPushNotifications(roomCode, "partnerA", WA7ED_VAPID_KEY).catch(() => {
           const doc = await db.collection('rooms').doc(code).get();
           if (doc.exists) found = doc.data();
         } catch (e) {}
-      
       }
       if (!found) found = getLocalRooms()[code] || null;
 
@@ -1064,8 +1098,9 @@ enableRoomPushNotifications(roomCode, "partnerA", WA7ED_VAPID_KEY).catch(() => {
       saveSession();
       subscribeToRoom(code);
       showPinScreen();
-      const memberKey = (typeof activePartnerId !== "undefined" && activePartnerId) ? activePartnerId : "partnerB";
-enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
+      const memberKey = activePartnerId || 'partnerB';
+      recordRoomDeviceAndSession(code, memberKey);
+      enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
     }
 
     function leaveRoom() {
@@ -1078,7 +1113,6 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       showWelcomeScreen();
     }
 
-    // Screen Navigation
     function showWelcomeScreen() {
       document.getElementById('screen-welcome').classList.remove('hidden');
       document.getElementById('screen-pin').classList.add('hidden');
@@ -1141,6 +1175,8 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       }
       activePartnerId = pendingPinPartner;
       saveSession();
+      recordRoomDeviceAndSession(roomState.roomCode, activePartnerId);
+      enableRoomPushNotifications(roomState.roomCode, activePartnerId, WA7ED_VAPID_KEY).catch(() => {});
       showAppScreen();
     }
 
@@ -1160,7 +1196,6 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       startCooldownTicker();
     }
 
-    // Tabs (5 Tabs)
     function switchTab(tab) {
       ['home', 'calendar', 'journey', 'shela', 'profiles'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
@@ -1172,7 +1207,6 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       if (tab === 'profiles') renderProfileTab();
     }
 
-    // Cooldown Timer
     function getRemainingCooldownMs() {
       if (!roomState || !activePartnerId) return 0;
       const last = roomState.profiles[activePartnerId].lastMoodAt || 0;
@@ -1211,9 +1245,43 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       });
     }
 
-    // Core Mood & Action Logic
     function getMoodObj(id) {
       return MOODS.find(m => m.id === id) || MOODS[0];
+    }
+
+    async function publishRoomEvent(roomCode, type, text, actorKey, actorLabel) {
+      if (!roomState || !roomCode) return;
+      const eventItem = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        type,
+        text,
+        actorKey: actorKey || 'guest',
+        actorLabel: actorLabel || 'شريكك',
+        createdAt: Date.now()
+      };
+      roomState.lastEvent = eventItem;
+      roomState.moodHistory = [...(roomState.moodHistory || []), eventItem].slice(-40);
+      await persistRoom();
+      renderRoomExtras(roomState);
+    }
+
+    function renderRoomExtras(data) {
+      if (!data) return;
+      const createdMs = data.createdAt?.toMillis ? data.createdAt.toMillis() : (data.createdAt || Date.now());
+      const days = Math.max(1, Math.floor((Date.now() - createdMs) / (1000 * 60 * 60 * 24)) + 1);
+      const counterEl = document.getElementById('wa7ed-days-counter');
+      if (counterEl) counterEl.textContent = `يوم ${days}`;
+
+      const listEl = document.getElementById('wa7ed-mood-history');
+      if (listEl) {
+        const history = (data.moodHistory || []).slice(-8).reverse();
+        listEl.innerHTML = history.length
+          ? history.map((item) => {
+              const time = new Date(item.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              return `<li class="flex justify-between gap-2"><span><strong class="text-white">${escapeHTML(item.actorLabel)}:</strong> ${escapeHTML(item.text)}</span><span class="text-zinc-500 shrink-0">${escapeHTML(time)}</span></li>`;
+            }).join('')
+          : `<li class="text-zinc-500">لا يوجد سجل بعد.</li>`;
+      }
     }
 
     function selectMood(moodId) {
@@ -1236,12 +1304,8 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       if (!roomState.history[activePartnerId][today.key]) roomState.history[activePartnerId][today.key] = [];
       roomState.history[activePartnerId][today.key].push({ mood: moodId, time: nowTime });
 
-      roomState.activities.unshift({
-        id: Date.now(),
-        who: me.name,
-        text: `${mood.emoji} ${mood.title}`,
-        time: nowTime
-      });
+      const feedText = `${mood.emoji} ${mood.title}`;
+      roomState.activities.unshift({ id: Date.now(), who: me.name, text: feedText, time: nowTime });
       if (roomState.activities.length > 30) roomState.activities.length = 30;
 
       const title = `${mood.emoji} ${me.name}`;
@@ -1252,6 +1316,8 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       roomState.lastEventTitle = title;
       roomState.lastEventBody = body;
       roomState.lastEventUrgent = Boolean(mood.urgent);
+
+      publishRoomEvent(activeRoomCode, 'mood', body, activePartnerId, me.name);
 
       playSound(moodId);
       triggerVibration(Boolean(mood.urgent));
@@ -1298,6 +1364,7 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       roomState.lastEventBody = body;
       roomState.lastEventUrgent = false;
 
+      publishRoomEvent(activeRoomCode, 'action', feedText, activePartnerId, me.name);
       playSound(type);
       triggerVibration(false);
       showToast(title, body, false);
@@ -1306,7 +1373,6 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       renderApp();
     }
 
-    // Rendering
     function renderApp() {
       if (!roomState || !activePartnerId) return;
       const me = roomState.profiles[activePartnerId];
@@ -1319,6 +1385,7 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       renderLiveCards();
       renderMoodGrid();
       updateCooldownUI();
+      renderRoomExtras(roomState);
       renderActivityFeed();
     }
 
@@ -1374,7 +1441,6 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       `).join('');
     }
 
-    // Calendar / Month Log
     function setCalendarSubject(pid) {
       if (!roomState) return;
       roomState.calendarSubject = pid;
@@ -1435,7 +1501,6 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       }
       document.getElementById('calendar-days-grid').innerHTML = html;
 
-      // Day Inspector
       const selKey = `${today.y}-${String(today.m + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
       const selEntries = userHistory[selKey] || [];
       document.getElementById('day-inspector-title').textContent = `${roomState.profiles[subject].name} • Day ${selectedDay}`;
@@ -1449,7 +1514,6 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
           }).join('')
         : `<p class="text-xs text-zinc-500 text-center py-2">No moods logged on this day.</p>`;
 
-      // Monthly Breakdown
       const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
       document.getElementById('monthly-breakdown').innerHTML = totalLogs
         ? sorted.map(([mid, cnt]) => {
@@ -1468,7 +1532,6 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
         : `<p class="text-xs text-zinc-500 text-center py-2">No data for this month yet.</p>`;
     }
 
-    // Profiles Tab
     function renderProfileTab() {
       if (!roomState || !activePartnerId) return;
       const p = roomState.profiles[activePartnerId];
@@ -1530,7 +1593,6 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
       showToast('Copied', `Room code ${code} copied to clipboard.`);
     }
 
-    // Boot
     window.addEventListener('DOMContentLoaded', async () => {
       initFirebase();
       const session = loadSession();
@@ -1549,6 +1611,7 @@ enableRoomPushNotifications(code, memberKey, WA7ED_VAPID_KEY).catch(() => {});
           subscribeToRoom(activeRoomCode);
           if (session.partnerId && found.profiles[session.partnerId]) {
             activePartnerId = session.partnerId;
+            recordRoomDeviceAndSession(activeRoomCode, activePartnerId);
             showAppScreen();
           } else {
             showPinScreen();
