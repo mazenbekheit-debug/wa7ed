@@ -176,11 +176,8 @@
         </button>
       </div>
 
-      <!-- Footer -->
-      <div class="pt-3 border-t border-white/5 flex items-center justify-between text-[11px]">
-        <button type="button" onclick="openCloudModal()" class="text-zinc-400 hover:text-rose-300 font-semibold transition">
-          ⚙️ Cloud & Admin Setup
-        </button>
+      <!-- Footer (Admin button hidden) -->
+      <div class="pt-3 border-t border-white/5 flex items-center justify-end text-[11px]">
         <span id="welcome-sync-badge" class="font-bold text-zinc-500">Local Mode</span>
       </div>
     </div>
@@ -248,7 +245,13 @@
         <img id="header-couple-photo" src="" alt="Couple Photo"
           class="w-11 h-11 rounded-2xl object-cover border border-white/15 shadow-md shrink-0" />
         <div class="min-w-0">
-          <h1 class="text-base font-black tracking-tight text-white leading-tight truncate">wa7ed</h1>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-black tracking-tight text-white leading-tight truncate">wa7ed</h1>
+            <span id="streak-badge" title="Daily mood streak"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-500/15 text-orange-300 border border-orange-500/30 shrink-0">
+              🔥 <span id="streak-count">0</span>
+            </span>
+          </div>
           <div class="flex items-center gap-1.5 text-[11px] font-semibold">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
             <span id="header-room-code" class="text-emerald-400 tracking-wider">W1-0000</span>
@@ -337,19 +340,6 @@
         <div id="mood-grid" class="grid grid-cols-2 gap-2.5"></div>
       </section>
 
-      <!-- wa7ed Extras: Days Counter & Mood History -->
-      <section id="wa7ed-extras" class="glass-card rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between text-xs text-zinc-300 bg-[#16161E] border border-white/5 px-3 py-2 rounded-2xl">
-          <span class="font-bold">عدّاد الروم</span>
-          <strong id="wa7ed-days-counter" class="text-rose-400">يوم 1</strong>
-        </div>
-
-        <div class="bg-[#16161E] border border-white/5 p-3 rounded-2xl space-y-2">
-          <div class="text-xs font-bold text-zinc-300">سجل المودز الأخير</div>
-          <ul id="wa7ed-mood-history" class="space-y-1.5 text-xs text-zinc-400"></ul>
-        </div>
-      </section>
-
       <!-- Quick Access Card to Month Log -->
       <button type="button" onclick="switchTab('calendar')"
         class="w-full glass-card rounded-2xl p-3.5 flex items-center justify-between hover:border-rose-500/40 transition">
@@ -365,7 +355,10 @@
 
       <!-- Recent Activity Feed -->
       <section class="glass-card rounded-3xl p-4 space-y-2.5">
-        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">Recent Activity</h3>
+        <div class="flex items-center justify-between">
+          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">Recent Activity</h3>
+          <span id="streak-status-label" class="text-[10px] font-bold text-orange-300/90">🔥 0d streak</span>
+        </div>
         <div id="activity-feed" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar"></div>
       </section>
     </main>
@@ -497,11 +490,6 @@
           <span class="text-base">🔒</span>
         </div>
 
-        <button type="button" onclick="openCloudModal()"
-          class="w-full py-2.5 rounded-2xl bg-[#16161E] hover:bg-white/10 border border-white/10 text-zinc-200 text-xs font-bold transition">
-          ⚙️ Cloud & Admin Setup (Firebase)
-        </button>
-
         <button type="button" onclick="leaveRoom()"
           class="w-full py-2.5 rounded-2xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 text-xs font-bold transition">
           Switch / Leave Room
@@ -539,7 +527,7 @@
     </nav>
   </div>
 
-  <!-- ==================== CLOUD & ADMIN SETUP MODAL ==================== -->
+  <!-- ==================== CLOUD & ADMIN SETUP MODAL (HIDDEN ACCESS) ==================== -->
   <div id="modal-cloud" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-[440px] glass-card rounded-3xl p-5 space-y-4 animate-in">
       <div class="flex items-center justify-between">
@@ -588,6 +576,17 @@
     const STORAGE_FIREBASE_KEY = 'wa7ed_firebase_cfg_v1';
     const STORAGE_MUTE_KEY = 'wa7ed_mute_v1';
     const COOLDOWN_MS = 60 * 60 * 1000;
+
+    const NO_FEELING_MOOD = {
+      id: 'no_feeling',
+      title: 'No feelings',
+      emoji: '😶',
+      bg: 'bg-zinc-800/70',
+      text: 'text-zinc-400',
+      border: 'border-zinc-700/70',
+      bar: 'bg-zinc-500',
+      cal: 'bg-zinc-800/50'
+    };
 
     const MOODS = [
       { id: 'happy',        title: 'مبسوط',       emoji: '😊', bg: 'bg-amber-500/20',   text: 'text-amber-300',   border: 'border-amber-500/40',   bar: 'bg-amber-400',   cal: 'bg-amber-500/25' },
@@ -638,6 +637,12 @@
       const d = now.getDate();
       const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       return { y, m, d, key };
+    }
+    function getDayIndexFromKey(key) {
+      if (!key) return null;
+      const [y, m, d] = key.split('-').map(Number);
+      if (!y || !m || !d) return null;
+      return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
     }
     function formatTimeNow() {
       return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
@@ -882,6 +887,7 @@
     }
 
     const SOUND_PATTERNS = {
+      no_feeling:   [{ f: 330.00, d: 0.14, t: 0,    type: 'sine',     g: 0.08 }],
       happy:        [{ f: 523.25, d: 0.12, t: 0,    type: 'sine',     g: 0.14 }, { f: 659.25, d: 0.12, t: 0.11, type: 'sine',     g: 0.14 }, { f: 783.99, d: 0.22, t: 0.22, type: 'sine', g: 0.16 }],
       annoyed:      [{ f: 293.66, d: 0.16, t: 0,    type: 'sawtooth', g: 0.07 }, { f: 261.63, d: 0.24, t: 0.15, type: 'sawtooth', g: 0.06 }],
       grumpy:       [{ f: 185.00, d: 0.18, t: 0,    type: 'square',   g: 0.06 }, { f: 155.56, d: 0.26, t: 0.16, type: 'square',   g: 0.06 }],
@@ -1024,27 +1030,27 @@
         couplePhoto: draftCouplePhoto || DEFAULT_COUPLE_PHOTO,
         createdAt: Date.now(),
         kissesTotal: 0,
+        streakCount: 0,
+        streakLastDay: null,
         lastActionText: 'Tap any button to send an instant alert',
         lastEventId: 0,
         lastEventActor: null,
-        lastEventSound: 'happy',
+        lastEventSound: 'no_feeling',
         lastEventTitle: '',
         lastEventBody: '',
         lastEventUrgent: false,
-        lastEvent: null,
-        moodHistory: [],
         calendarSubject: 'p1',
         selectedDay: today.d,
         profiles: {
-          p1: { id: 'p1', name: p1Name, pin: '', avatar: AVATAR_PRESETS[0].uri, mood: 'happy', lastMoodAt: 0, updatedAt: formatTimeNow() },
-          p2: { id: 'p2', name: p2Name, pin: '', avatar: AVATAR_PRESETS[1].uri, mood: 'happy', lastMoodAt: 0, updatedAt: formatTimeNow() },
+          p1: { id: 'p1', name: p1Name, pin: '', avatar: AVATAR_PRESETS[0].uri, mood: 'no_feeling', lastMoodAt: 0, updatedAt: 'No feelings yet' },
+          p2: { id: 'p2', name: p2Name, pin: '', avatar: AVATAR_PRESETS[1].uri, mood: 'no_feeling', lastMoodAt: 0, updatedAt: 'No feelings yet' },
         },
         history: {
-          p1: { [today.key]: [{ mood: 'happy', time: formatTimeNow() }] },
-          p2: { [today.key]: [{ mood: 'happy', time: formatTimeNow() }] },
+          p1: {},
+          p2: {},
         },
         activities: [
-          { id: Date.now(), who: 'System', text: `Room ${roomCode} created`, time: formatTimeNow() }
+          { id: Date.now(), who: 'System', text: `Room ${roomCode} created • No feelings yet`, time: formatTimeNow() }
         ]
       };
 
@@ -1246,41 +1252,50 @@
     }
 
     function getMoodObj(id) {
-      return MOODS.find(m => m.id === id) || MOODS[0];
+      if (!id || id === 'no_feeling') return NO_FEELING_MOOD;
+      return MOODS.find(m => m.id === id) || NO_FEELING_MOOD;
     }
 
-    async function publishRoomEvent(roomCode, type, text, actorKey, actorLabel) {
-      if (!roomState || !roomCode) return;
-      const eventItem = {
-        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        type,
-        text,
-        actorKey: actorKey || 'guest',
-        actorLabel: actorLabel || 'شريكك',
-        createdAt: Date.now()
-      };
-      roomState.lastEvent = eventItem;
-      roomState.moodHistory = [...(roomState.moodHistory || []), eventItem].slice(-40);
-      await persistRoom();
-      renderRoomExtras(roomState);
+    // Snap/TikTok-style daily mood streak
+    function updateMoodStreakOnLog(todayKey) {
+      const todayIdx = getDayIndexFromKey(todayKey);
+      const prevIdx = getDayIndexFromKey(roomState.streakLastDay);
+      const currentStreak = Number(roomState.streakCount || 0);
+
+      if (prevIdx === null) {
+        roomState.streakCount = 1;
+      } else if (todayIdx === prevIdx) {
+        roomState.streakCount = Math.max(1, currentStreak);
+      } else if (todayIdx === prevIdx + 1) {
+        roomState.streakCount = currentStreak + 1;
+      } else {
+        roomState.streakCount = 1;
+      }
+      roomState.streakLastDay = todayKey;
     }
 
-    function renderRoomExtras(data) {
-      if (!data) return;
-      const createdMs = data.createdAt?.toMillis ? data.createdAt.toMillis() : (data.createdAt || Date.now());
-      const days = Math.max(1, Math.floor((Date.now() - createdMs) / (1000 * 60 * 60 * 24)) + 1);
-      const counterEl = document.getElementById('wa7ed-days-counter');
-      if (counterEl) counterEl.textContent = `يوم ${days}`;
+    function getEffectiveStreakDisplay() {
+      if (!roomState) return 0;
+      const current = Number(roomState.streakCount || 0);
+      const todayIdx = getDayIndexFromKey(getTodayDateParts().key);
+      const lastIdx = getDayIndexFromKey(roomState.streakLastDay);
+      if (!current || lastIdx === null) return 0;
+      if (todayIdx - lastIdx > 1) return 0;
+      return current;
+    }
 
-      const listEl = document.getElementById('wa7ed-mood-history');
-      if (listEl) {
-        const history = (data.moodHistory || []).slice(-8).reverse();
-        listEl.innerHTML = history.length
-          ? history.map((item) => {
-              const time = new Date(item.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              return `<li class="flex justify-between gap-2"><span><strong class="text-white">${escapeHTML(item.actorLabel)}:</strong> ${escapeHTML(item.text)}</span><span class="text-zinc-500 shrink-0">${escapeHTML(time)}</span></li>`;
-            }).join('')
-          : `<li class="text-zinc-500">لا يوجد سجل بعد.</li>`;
+    function renderStreakUI() {
+      const streak = getEffectiveStreakDisplay();
+      const countEl = document.getElementById('streak-count');
+      const statusEl = document.getElementById('streak-status-label');
+      const badgeEl = document.getElementById('streak-badge');
+
+      if (countEl) countEl.textContent = streak;
+      if (statusEl) statusEl.textContent = streak > 0 ? `🔥 ${streak}d streak` : '🔥 Start today';
+      if (badgeEl) {
+        badgeEl.className = streak > 0
+          ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-300 border border-orange-500/40 shrink-0'
+          : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-zinc-800/80 text-zinc-400 border border-white/10 shrink-0';
       }
     }
 
@@ -1300,24 +1315,31 @@
       me.lastMoodAt = Date.now();
       me.updatedAt = nowTime;
 
+      if (!roomState.history) roomState.history = { p1: {}, p2: {} };
       if (!roomState.history[activePartnerId]) roomState.history[activePartnerId] = {};
       if (!roomState.history[activePartnerId][today.key]) roomState.history[activePartnerId][today.key] = [];
       roomState.history[activePartnerId][today.key].push({ mood: moodId, time: nowTime });
 
-      const feedText = `${mood.emoji} ${mood.title}`;
-      roomState.activities.unshift({ id: Date.now(), who: me.name, text: feedText, time: nowTime });
+      const prevStreak = getEffectiveStreakDisplay();
+      updateMoodStreakOnLog(today.key);
+      const nextStreak = getEffectiveStreakDisplay();
+
+      roomState.activities.unshift({
+        id: Date.now(),
+        who: me.name,
+        text: `${mood.emoji} ${mood.title}`,
+        time: nowTime
+      });
       if (roomState.activities.length > 30) roomState.activities.length = 30;
 
       const title = `${mood.emoji} ${me.name}`;
-      const body = mood.title;
+      const body = nextStreak > prevStreak ? `${mood.title} • 🔥 ${nextStreak}d streak` : mood.title;
       roomState.lastEventId = Date.now();
       roomState.lastEventActor = activePartnerId;
       roomState.lastEventSound = moodId;
       roomState.lastEventTitle = title;
       roomState.lastEventBody = body;
       roomState.lastEventUrgent = Boolean(mood.urgent);
-
-      publishRoomEvent(activeRoomCode, 'mood', body, activePartnerId, me.name);
 
       playSound(moodId);
       triggerVibration(Boolean(mood.urgent));
@@ -1364,7 +1386,6 @@
       roomState.lastEventBody = body;
       roomState.lastEventUrgent = false;
 
-      publishRoomEvent(activeRoomCode, 'action', feedText, activePartnerId, me.name);
       playSound(type);
       triggerVibration(false);
       showToast(title, body, false);
@@ -1382,10 +1403,10 @@
       document.getElementById('kisses-counter').textContent = roomState.kissesTotal || 0;
       document.getElementById('last-action-label').textContent = roomState.lastActionText || 'Tap any button to send an instant alert';
 
+      renderStreakUI();
       renderLiveCards();
       renderMoodGrid();
       updateCooldownUI();
-      renderRoomExtras(roomState);
       renderActivityFeed();
     }
 
@@ -1405,7 +1426,7 @@
               <p class="text-xs font-extrabold text-white truncate">${escapeHTML(p.name)} ${isMe ? '<span class="text-[9px] text-rose-400">(You)</span>' : ''}</p>
               <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${m.bg} ${m.text} border ${m.border}">${m.title}</span>
             </div>
-            <p class="text-[10px] text-zinc-500 font-medium">${escapeHTML(p.updatedAt || 'Now')}</p>
+            <p class="text-[10px] text-zinc-500 font-medium">${escapeHTML(p.updatedAt || 'No feelings yet')}</p>
           </div>
         `;
       }).join('');
@@ -1479,7 +1500,7 @@
 
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${today.y}-${String(today.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const entries = userHistory[key] || [];
+        const entries = (userHistory[key] || []).filter(e => e.mood && e.mood !== 'no_feeling');
         let domMood = null;
         if (entries.length) {
           const dayCounts = {};
@@ -1502,7 +1523,7 @@
       document.getElementById('calendar-days-grid').innerHTML = html;
 
       const selKey = `${today.y}-${String(today.m + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
-      const selEntries = userHistory[selKey] || [];
+      const selEntries = (userHistory[selKey] || []).filter(e => e.mood && e.mood !== 'no_feeling');
       document.getElementById('day-inspector-title').textContent = `${roomState.profiles[subject].name} • Day ${selectedDay}`;
       document.getElementById('day-inspector-list').innerHTML = selEntries.length
         ? selEntries.map(e => {
@@ -1512,7 +1533,7 @@
               <span class="text-[10px] text-zinc-500">${escapeHTML(e.time)}</span>
             </div>`;
           }).join('')
-        : `<p class="text-xs text-zinc-500 text-center py-2">No moods logged on this day.</p>`;
+        : `<p class="text-xs text-zinc-500 text-center py-2">No feelings logged on this day.</p>`;
 
       const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
       document.getElementById('monthly-breakdown').innerHTML = totalLogs
